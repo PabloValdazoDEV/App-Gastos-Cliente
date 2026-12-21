@@ -117,16 +117,20 @@ describe('Calendario interactivo', () => {
     expect(within(card).queryByRole('button', { name: 'Marcar como pagado' })).not.toBeInTheDocument();
   });
 
-  it('un vencimiento que aún no se puede pagar explica por qué y lleva a Inicio', async () => {
+  it('un vencimiento con otros anteriores sin pagar se paga desde el calendario, por orden', async () => {
+    const user = userEvent.setup();
     mocks.calendar.mockResolvedValue(calendar([
-      occurrence({ expenseId: 'srv', name: 'Servidor', dueDate: '2026-09-05', status: 'OVERDUE', canRegisterPayment: false }),
+      occurrence({ expenseId: 'srv', name: 'Servidor', dueDate: '2026-09-05', status: 'OVERDUE', canRegisterPayment: false,
+        amountCents: 1_800, expectedAmountCents: 1_800, pendingDueDates: ['2026-08-05', '2026-09-05'] }),
     ]));
     renderPage({ view: 'CALENDAR' });
 
     const pending = (await screen.findByRole('heading', { name: 'Pendiente hasta hoy' })).closest('section');
     expect(within(pending).getByText(/Antes hay un vencimiento anterior sin pagar/)).toBeVisible();
-    expect(within(pending).getByRole('link', { name: 'Pagarlos desde Inicio' })).toHaveAttribute('href', '/dashboard');
     expect(within(pending).queryByRole('button', { name: 'Marcar como pagado' })).not.toBeInTheDocument();
+    await user.click(within(pending).getByRole('button', { name: 'Pagar los 2' }));
+    await waitFor(() => expect(mocks.registerPayment).toHaveBeenCalledTimes(2));
+    expect(mocks.registerPayment.mock.calls.map(([input]) => input.body.dueDate)).toEqual(['2026-08-05', '2026-09-05']);
   });
   it('navigates previous and next full months and returns to this month', async () => {
     const user = userEvent.setup();

@@ -157,6 +157,37 @@ function RecordedPaymentControl({ event, householdId, timezone }) {
   </form>;
 }
 
+// The server only accepts the oldest unpaid occurrence: pay them in order.
+function PayPendingButton({ event, householdId, timezone }) {
+  const queryClient = useQueryClient();
+  const dates = event.pendingDueDates;
+  const amountCents = event.expectedAmountCents ?? event.amountCents;
+  const pay = useMutation({
+    mutationFn: async () => {
+      const today = calendarToday(timezone);
+      for (const dueDate of dates) {
+        await financeService.registerPayment({
+          householdId,
+          expenseId: event.expenseId,
+          body: {
+            status: 'PAID', actualAmountCents: amountCents, paymentDate: today, notes: null,
+            dueDate, expectedAmountCents: amountCents, nextAmountDecision: 'KEEP_PREVIOUS', nextExpectedAmountCents: null,
+          },
+        });
+      }
+    },
+    onSettled: () => invalidateBudgetQueries(queryClient, householdId),
+  });
+  return (
+    <>
+      <button className={`${primaryAction} mt-2`} disabled={pay.isPending} onClick={() => pay.mutate()} type="button">
+        {pay.isPending ? 'Guardando…' : `Pagar los ${dates.length}`}
+      </button>
+      {pay.isError ? <p className="mt-2 text-sm font-semibold text-red-700" role="alert">{pay.error?.message ?? 'No se pudo marcar como pagado.'}</p> : null}
+    </>
+  );
+}
+
 function CalendarEvent({ currency, event, householdId, timezone, onClose, onOpen, selection }) {
   const formId = useId();
   const headingId = useId();
@@ -228,10 +259,10 @@ function CalendarEvent({ currency, event, householdId, timezone, onClose, onOpen
       ) : null}
       {/* Unpaid but not payable yet: the server only accepts the oldest pending occurrence. */}
       {recurring && !event.paymentId && event.canRegisterPayment === false && ['OVERDUE', 'UPCOMING'].includes(event.status) ? (
-        <p className="mt-3 text-sm text-text-muted">
-          Antes hay un vencimiento anterior sin pagar.{' '}
-          <Link className="inline-flex min-h-11 items-center font-bold text-brand-strong underline" to="/dashboard">Pagarlos desde Inicio</Link>
-        </p>
+        <div className="mt-3 text-sm text-text-muted">
+          <p>Antes hay {event.pendingDueDates?.length > 2 ? `${event.pendingDueDates.length - 1} vencimientos anteriores` : 'un vencimiento anterior'} sin pagar.</p>
+          {event.pendingDueDates?.length ? <PayPendingButton event={event} householdId={householdId} timezone={timezone} /> : null}
+        </div>
       ) : null}
       {canConfirmRecordedPayment ? <RecordedPaymentControl event={event} householdId={householdId} timezone={timezone} /> : null}
       {purchaseSource && event.canAccessPurchase === true && event.purchaseId ? <Link aria-label={`Ver compra: ${event.name}`} className="mt-3 inline-flex min-h-11 max-w-full items-center rounded-lg px-1 text-sm font-bold text-brand-strong hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus" to={`/compras/${encodeURIComponent(event.purchaseId)}`}>Ver compra</Link> : null}
