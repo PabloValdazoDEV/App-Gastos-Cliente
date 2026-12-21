@@ -13,18 +13,25 @@ export function fundingShortfall(basis, { balanceCents, contributionDone }) {
   };
 }
 
-// Split by contribution percentage; the rounding remainder goes to the first people.
+// Split by contribution percentage like the server's splitAmount: each person
+// gets the rounded-down share and leftover cents go to the largest remainders.
 export function splitByContribution(amountCents, contributions) {
   const totalBps = contributions.reduce((sum, item) => sum + item.contributionBps, 0);
   if (!totalBps) return [];
-  const shares = contributions.map((item) => ({
-    personId: item.personId,
-    personName: item.personName,
-    amountCents: Math.floor((amountCents * item.contributionBps) / totalBps),
-  }));
-  let remainder = amountCents - shares.reduce((sum, item) => sum + item.amountCents, 0);
-  for (let index = 0; remainder > 0; index = (index + 1) % shares.length, remainder -= 1) {
-    shares[index].amountCents += 1;
+  const shares = contributions.map((item, index) => {
+    const numerator = amountCents * item.contributionBps;
+    return {
+      personId: item.personId,
+      personName: item.personName,
+      amountCents: Math.floor(numerator / totalBps),
+      remainder: numerator % totalBps,
+      index,
+    };
+  });
+  let centsLeft = amountCents - shares.reduce((sum, item) => sum + item.amountCents, 0);
+  const order = [...shares].sort((left, right) => right.remainder - left.remainder || left.index - right.index);
+  for (let index = 0; centsLeft > 0; index += 1, centsLeft -= 1) {
+    order[index % order.length].amountCents += 1;
   }
-  return shares;
+  return shares.map(({ personId, personName, amountCents: cents }) => ({ personId, personName, amountCents: cents }));
 }
