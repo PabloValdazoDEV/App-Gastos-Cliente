@@ -55,7 +55,7 @@ describe('Inicio: saldo y gastos del mes', () => {
     // What is still pending is split into recorded-but-unconfirmed expenses and the not-yet-recorded forecast.
     expect(amount(card, 'Por pagar')).toHaveTextContent('600,00');
     expect(amount(card, 'Estimado (Supermercado)')).toHaveTextContent('240,00');
-    expect(within(card).getByText('Si se cumple la previsión, quedarían')).toBeVisible();
+    expect(within(card).getByText('Tras pagar lo pendiente, quedarían')).toBeVisible();
     expect(within(card).getByText('1160,00 €')).toBeVisible();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
     expect(screen.queryByText(/Margen del presupuesto|683,37|1439,17|755,80/)).not.toBeInTheDocument();
@@ -100,6 +100,19 @@ describe('Inicio: saldo y gastos del mes', () => {
     expect(amount(personal, 'Previsto este mes')).toHaveTextContent('10,00');
   });
 
+  it('lo atrasado de meses anteriores aparece aparte y se resta de lo que quedaría', async () => {
+    financeService.dashboard.mockResolvedValue(dashboardData({ monthlyOverview: {
+      common: overview({ balanceCents: 135000, projectedBalanceCents: 28291, overdueCents: 90499 }),
+      personal: null,
+    } }));
+    renderDashboard();
+    const common = await screen.findByRole('region', { name: 'Cuenta conjunta' });
+    expect(within(common).getByText('Atrasado de meses anteriores')).toBeVisible();
+    expect(within(common).getByText('904,99 €')).toBeVisible();
+    expect(within(common).getByText('Tras pagar lo pendiente, quedarían')).toBeVisible();
+    expect(within(common).getByText('282,91 €')).toBeVisible();
+  });
+
   it('warns about a shortfall without presenting it as a required transfer or mixing personal and joint money', async () => {
     financeService.dashboard.mockResolvedValue(dashboardData({ monthlyOverview: {
       common: overview({ balanceCents: 20000, projectedBalanceCents: -64000 }),
@@ -107,7 +120,7 @@ describe('Inicio: saldo y gastos del mes', () => {
     } }));
     renderDashboard();
     const common = await screen.findByRole('region', { name: 'Cuenta conjunta' });
-    expect(within(common).getByText('Si se cumple la previsión, faltarían')).toBeVisible();
+    expect(within(common).getByText('Tras pagar lo pendiente, faltarían')).toBeVisible();
     expect(within(common).getByText('640,00 €')).toBeVisible();
     const personal = screen.getByRole('region', { name: 'Tus cuentas personales' });
     expect(within(personal).getByText(/No descuenta tu aportación a la cuenta conjunta/)).toBeInTheDocument();

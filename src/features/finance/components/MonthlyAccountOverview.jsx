@@ -55,7 +55,8 @@ export function MonthlyAccountOverview({ overview, currency, scope, title, forec
   const personal = scope === 'personal';
   const hasBalance = Number.isSafeInteger(overview.balanceCents);
   const negative = overview.projectedBalanceCents < 0;
-  const nothingPending = overview.unconfirmedCents === 0 && overview.estimatedCents === 0;
+  const overdueCents = overview.overdueCents ?? 0;
+  const nothingPending = overview.unconfirmedCents === 0 && overview.estimatedCents === 0 && overdueCents === 0;
   return <section aria-labelledby={`${scope}-overview-heading`} className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface">
     <div className="bg-brand-soft p-5">
       <h2 className="text-lg font-bold" id={`${scope}-overview-heading`}>{title}</h2>
@@ -64,7 +65,7 @@ export function MonthlyAccountOverview({ overview, currency, scope, title, forec
       {/* The month's bottom line: what is left once the forecast happens. */}
       {!forecastReady ? <p className="mt-2 text-sm leading-6 text-text-muted">Completa el reparto del hogar para estimar cuánto quedaría.</p> : hasBalance ? (
         <p className="mt-2 text-sm font-semibold">
-          <span>{negative ? 'Si se cumple la previsión, faltarían' : 'Si se cumple la previsión, quedarían'}</span>{' '}
+          <span>{negative ? 'Tras pagar lo pendiente, faltarían' : 'Tras pagar lo pendiente, quedarían'}</span>{' '}
           <span className={`text-lg font-extrabold tabular-nums ${negative ? 'text-red-700' : 'text-brand-strong'}`}>{formatCents(Math.abs(overview.projectedBalanceCents), currency)}</span>
         </p>
       ) : <p className="mt-2 text-sm leading-6 text-text-muted">Anota tu saldo en Cuentas para ver si cubre lo pendiente.</p>}
@@ -79,20 +80,21 @@ export function MonthlyAccountOverview({ overview, currency, scope, title, forec
           <div className="border-t border-border pt-2">
             <AmountRow label={forecastReady ? 'Previsto este mes' : 'Gastos conocidos (previsión incompleta)'} cents={overview.expectedCents} currency={currency} strong />
           </div>
+          {overdueCents > 0 ? <div className="font-semibold text-red-700"><AmountRow label="Atrasado de meses anteriores" cents={overdueCents} currency={currency} /></div> : null}
         </dl>
         {nothingPending ? <p className="mt-3 text-xs leading-5 text-text-muted">No queda nada por pagar ni por estimar.</p> : null}
       </div>
       <details className="border-t border-border pt-1">
         <summary className={summaryClass}>Ver detalle</summary>
         <div className="mb-3 space-y-2 rounded-xl bg-surface-muted p-3 text-sm leading-6">
-          {hasBalance && forecastReady ? <p>Saldo anotado {formatCents(overview.balanceCents, currency)} − por pagar {formatCents(overview.unconfirmedCents, currency)} − estimado {formatCents(overview.estimatedCents, currency)} = {formatCents(overview.projectedBalanceCents, currency)}. Lo ya pagado no se resta otra vez.</p> : null}
+          {hasBalance && forecastReady ? <p>Saldo anotado {formatCents(overview.balanceCents, currency)} − por pagar {formatCents(overview.unconfirmedCents, currency)} − estimado {formatCents(overview.estimatedCents, currency)}{overdueCents > 0 ? ` − atrasado ${formatCents(overdueCents, currency)}` : ''} = {formatCents(overview.projectedBalanceCents, currency)}. Lo ya pagado no se resta otra vez.</p> : null}
           <p>
             {!hasBalance ? 'Falta anotar un saldo actual en Cuentas. ' : overview.balanceSource === 'HOUSEHOLD' ? 'El saldo es el conjunto guardado en el hogar. ' : personal ? 'El saldo suma tus cuentas personales activas, sin la conjunta. ' : 'El saldo suma las cuentas conjuntas activas. '}
             Usamos los saldos que anotas, no una conexión con tu banco.
           </p>
           {overview.unconfirmedCents > 0 ? <p>«Por pagar» son gastos ya registrados: si pagaste alguno, márcalo como pagado.</p> : null}
           {overview.estimatedCents > 0 ? <p>«Estimado» es la media de gastos variables o facturas que aún no has apuntado; no es un recibo concreto.</p> : null}
-          {hasBalance && forecastReady ? <p>{personal ? 'No descuenta tu aportación a la cuenta conjunta ni reservas para otros meses.' : 'Lo que queda no es dinero libre: puede estar reservado para otros meses. No incluye atrasos de meses anteriores.'}</p> : null}
+          {hasBalance && forecastReady ? <p>{personal ? 'No descuenta tu aportación a la cuenta conjunta ni reservas para otros meses.' : 'Lo que queda no es dinero libre: puede estar reservado para pagos de otros meses, como seguros anuales.'}</p> : null}
         </div>
         <ExpenseBreakdown lines={overview.lines} currency={currency} />
       </details>
