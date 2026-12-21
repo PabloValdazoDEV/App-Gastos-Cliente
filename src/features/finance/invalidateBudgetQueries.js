@@ -12,5 +12,7 @@ export function invalidateBudgetQueries(queryClient, householdId) {
     ['simulation', householdId],
     ['plannings', householdId],
     queryKeys.monthlyPlanning.all(householdId),
+    // The household carries the noted joint balance shown in Cuentas.
+    queryKeys.households.all(),
   ].map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 }

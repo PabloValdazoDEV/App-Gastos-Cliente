@@ -39,6 +39,7 @@ export function AccountsPage() {
       <AccountsSection
         key={householdId}
         currency={householdState.currentHousehold.currency}
+        householdBalanceCents={householdState.currentHousehold.currentBalanceCents}
         householdId={householdId}
         people={peopleQuery.data?.people ?? []}
       />

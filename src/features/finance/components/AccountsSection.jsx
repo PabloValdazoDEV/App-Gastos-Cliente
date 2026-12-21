@@ -70,7 +70,7 @@ function AccountCard({ account, currency, onDelete, onEdit }) {
   );
 }
 
-export function AccountsSection({ currency, householdId, people }) {
+export function AccountsSection({ currency, householdBalanceCents, householdId, people }) {
   const queryClient = useQueryClient();
   const accountsQuery = useQuery({
     queryKey: ['accounts', householdId],
@@ -88,7 +88,12 @@ export function AccountsSection({ currency, householdId, people }) {
   const accounts = accountsQuery.data ?? [];
   const commonAccounts = accounts.filter((account) => account.scope !== 'PERSONAL');
   const personalAccounts = accounts.filter((account) => account.scope === 'PERSONAL');
-  const commonBalanceCents = commonAccounts.reduce((total, account) => total + account.balanceCents, 0);
+  // Without a registered joint account, Inicio and "Preparar el mes" use the
+  // balance noted for the household: show that same figure here.
+  const usesNotedBalance = !commonAccounts.length && Number.isInteger(householdBalanceCents);
+  const commonBalanceCents = usesNotedBalance
+    ? householdBalanceCents
+    : commonAccounts.reduce((total, account) => total + account.balanceCents, 0);
   const personalBalanceCents = personalAccounts.reduce((total, account) => total + account.balanceCents, 0);
   const deletingAccount = accounts.find((account) => account.id === deletingId);
   const save = useMutation({
@@ -121,12 +126,16 @@ export function AccountsSection({ currency, householdId, people }) {
   });
 
   function openCreate() {
-    setInitialDraft(JSON.stringify(['', 'HOUSEHOLD', '', '']));
+    // The first joint account starts from the balance already noted.
+    const startBalance = usesNotedBalance && householdBalanceCents
+      ? (householdBalanceCents / 100).toFixed(2).replace('.', ',')
+      : '';
+    setInitialDraft(JSON.stringify(['', 'HOUSEHOLD', '', startBalance]));
     setEditingId(null);
     setName('');
     setScope('HOUSEHOLD');
     setPersonalPersonId('');
-    setBalance('');
+    setBalance(startBalance);
     setError('');
     setShowForm(true);
   }
@@ -178,7 +187,7 @@ export function AccountsSection({ currency, householdId, people }) {
             <div>
               <dt className="text-xs font-semibold text-text-muted">Total cuenta conjunta</dt>
               <dd className="mt-1 text-xl font-extrabold text-text">{formatCents(commonBalanceCents, currency)}</dd>
-              <dd className="mt-1 text-xs text-text-muted">{commonAccounts.length === 1 ? '1 cuenta' : `${commonAccounts.length} cuentas`}</dd>
+              <dd className="mt-1 text-xs text-text-muted">{usesNotedBalance ? 'Saldo anotado en Inicio' : commonAccounts.length === 1 ? '1 cuenta' : `${commonAccounts.length} cuentas`}</dd>
             </div>
             <div>
               <dt className="text-xs font-semibold text-text-muted">Total cuentas personales</dt>

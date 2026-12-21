@@ -8,11 +8,11 @@ vi.mock('../financeService', () => ({ financeService: mocks }));
 
 import { AccountsSection } from './AccountsSection';
 
-function renderAccounts() {
+function renderAccounts({ householdBalanceCents } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const dashboardKeys = [['dashboard', 'home', '2026-09'], ['dashboard', 'home', 'planning']];
   for (const key of dashboardKeys) client.setQueryData(key, { cashCoverage: { common: { balanceCents: 145_000 } } });
-  const result = render(<QueryClientProvider client={client}><AccountsSection currency="EUR" householdId="home" people={[]} /></QueryClientProvider>);
+  const result = render(<QueryClientProvider client={client}><AccountsSection currency="EUR" householdBalanceCents={householdBalanceCents} householdId="home" people={[]} /></QueryClientProvider>);
   return { ...result, client, dashboardKeys };
 }
 
@@ -62,5 +62,15 @@ describe('AccountsSection cash coverage refresh', () => {
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Eliminar cuenta' }));
     await waitFor(() => expect(mocks.deleteAccount).toHaveBeenCalledWith({ householdId: 'home', accountId: 'common' }));
     await expectCoverageInvalidated(client, dashboardKeys);
+  });
+
+  it('sin cuenta conjunta enseña el saldo anotado en Inicio y lo usa al crear la cuenta', async () => {
+    mocks.accounts.mockResolvedValue([]);
+    const user = userEvent.setup();
+    renderAccounts({ householdBalanceCents: 135_000 });
+    expect(await screen.findByText('Saldo anotado en Inicio')).toBeInTheDocument();
+    expect(screen.getByText(/1350,00/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Añadir cuenta' }));
+    expect(screen.getByLabelText('Saldo actual (€)')).toHaveValue('1350,00');
   });
 });
