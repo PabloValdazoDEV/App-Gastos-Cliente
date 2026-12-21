@@ -82,7 +82,8 @@ describe('SimulatorPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Riesgo de próximo pago' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Estado API: PAYMENT_RISK')).toBeInTheDocument();
+    // No developer status codes on screen.
+    expect(screen.queryByText(/Estado API/)).not.toBeInTheDocument();
     expect(screen.getByText('Alquiler')).toBeInTheDocument();
     expect(screen.getByText(/Quedan 2 días/)).toBeInTheDocument();
     expect(screen.getByText('Seguro del coche')).toBeInTheDocument();
@@ -189,5 +190,20 @@ describe('SimulatorPage', () => {
     await user.click(screen.getByRole('button', { name: 'Simular con mis datos reales' }));
     expect(await screen.findByRole('button', { name: 'Aplicar ajuste mensual' })).toBeInTheDocument();
     expect(mocks.createRecovery).not.toHaveBeenCalled();
+  });
+
+  it('explica «falta dinero» con el mismo cálculo que Preparar el mes', async () => {
+    mocks.simulation.mockResolvedValue({
+      readiness: { ready: true }, simulationDate: '2026-12-21', monthlyStandardBudgetCents: 27_986,
+      theoreticalReserveCents: 124_033, deficitCents: 0, financialStatus: 'OK', relevantAvailableBalanceCents: 135_000,
+      upcomingPayments: [], reserveLines: [],
+      funding: { balanceCents: 135_000, pendingContributionCents: 27_986, availableCents: 162_986, neededCents: 120_000, shortfallCents: 0, surplusCents: 42_986, contributionDone: false },
+      fundingBasis: { pendingThisMonthCents: 16_210, overdueCents: 90_499, reserveForLaterCents: 13_291 },
+    });
+    renderPage();
+    expect(await screen.findByRole('heading', { name: 'Todo cubierto' })).toBeInTheDocument();
+    expect(screen.getByText('Atrasado de meses anteriores')).toBeInTheDocument();
+    expect(screen.getByText('+ Aportación del mes por transferir')).toBeInTheDocument();
+    expect(screen.getByText('1629,86 €')).toBeInTheDocument();
   });
 });

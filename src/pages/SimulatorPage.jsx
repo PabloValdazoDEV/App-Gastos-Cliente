@@ -7,7 +7,6 @@ import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState, LoadingState } from '../components/ui/FeedbackStates';
 import { PageHeader } from '../components/ui/PageHeader';
-import { StatusBadge } from '../components/ui/StatusBadge';
 import { financeService } from '../features/finance/financeService';
 import { eurosInputToCents, formatCents } from '../features/finance/money';
 import { useHousehold } from '../features/households/useHousehold';
@@ -19,22 +18,42 @@ const today = todayIso;
 
 const financialStatus = Object.freeze({
   ATTENTION: {
-    description: 'La reserva queda muy cerca del saldo disponible. Conviene vigilar los próximos vencimientos.',
-    label: 'Atención: margen ajustado',
+    description: 'Llega, pero con muy poco de sobra. Conviene vigilar los próximos vencimientos.',
+    label: 'Va justo',
   },
   DEFICIT: {
-    description: 'La reserva teórica supera el saldo simulado. La recuperación puede repartirse en varios meses.',
-    label: 'Déficit estimado',
+    description: 'Lo que necesita la cuenta conjunta supera lo que tendrá. Puedes aportarlo ahora o repartirlo si no pone en riesgo ningún pago.',
+    label: 'Falta dinero',
   },
   OK: {
-    description: 'El saldo simulado cubre la reserva teórica y no hay un próximo pago por encima del saldo disponible.',
-    label: 'Previsión estable',
+    description: 'La cuenta conjunta cubre los pagos de este mes, lo atrasado y el ahorro para los pagos grandes.',
+    label: 'Todo cubierto',
   },
   PAYMENT_RISK: {
     description: 'El próximo pago común supera el saldo simulado. Revisa el vencimiento y prepara una aportación a tiempo.',
     label: 'Riesgo de próximo pago',
   },
 });
+
+// Same calculation as "Preparar el mes", spelled out.
+function FundingExplanation({ basis, currency, funding }) {
+  const rows = [
+    ['Pagos de este mes por pagar', basis?.pendingThisMonthCents],
+    ['Atrasado de meses anteriores', basis?.overdueCents],
+    ['Ahorro para pagos grandes (seguros, anuales…)', basis?.reserveForLaterCents],
+  ].filter(([, cents]) => cents > 0);
+  return (
+    <dl className="mt-4 space-y-1.5 rounded-xl bg-surface-muted p-4 text-sm">
+      {rows.map(([label, cents]) => (
+        <div className="flex justify-between gap-3" key={label}><dt className="min-w-0">{label}</dt><dd className="shrink-0 tabular-nums">{formatCents(cents, currency)}</dd></div>
+      ))}
+      <div className="flex justify-between gap-3 border-t border-border pt-1.5 font-bold"><dt>Necesita la cuenta conjunta</dt><dd className="shrink-0 tabular-nums">{formatCents(funding.neededCents, currency)}</dd></div>
+      <div className="flex justify-between gap-3"><dt className="min-w-0">Saldo</dt><dd className="shrink-0 tabular-nums">{formatCents(funding.balanceCents, currency)}</dd></div>
+      {funding.pendingContributionCents > 0 ? <div className="flex justify-between gap-3"><dt className="min-w-0">+ Aportación del mes por transferir</dt><dd className="shrink-0 tabular-nums">{formatCents(funding.pendingContributionCents, currency)}</dd></div> : null}
+      <div className="flex justify-between gap-3 border-t border-border pt-1.5 font-bold"><dt>Tendrá</dt><dd className="shrink-0 tabular-nums">{formatCents(funding.availableCents, currency)}</dd></div>
+    </dl>
+  );
+}
 
 function remainingDaysLabel(daysRemaining, overdue = false) {
   if (overdue) return 'Vencimiento superado';
@@ -166,7 +185,7 @@ function HouseholdSimulator({ currentHousehold }) {
       <section className="grid gap-3 sm:grid-cols-3" aria-label="Resultado de la simulación">
         <article className="rounded-2xl border border-border bg-surface p-5"><p className="text-sm text-text-muted">Estándar mensual</p><p className="mt-2 text-2xl font-extrabold">{formatCents(data.monthlyStandardBudgetCents, currency)}</p></article>
         <article className="rounded-2xl border border-border bg-surface p-5"><p className="text-sm text-text-muted">Reserva a esa fecha</p><p className="mt-2 text-2xl font-extrabold">{formatCents(data.theoreticalReserveCents, currency)}</p></article>
-        <article className={`rounded-2xl p-5 ${data.deficitCents ? 'bg-red-950 text-white' : 'bg-brand-deep text-on-brand'}`}><p className="text-sm opacity-80">Déficit</p><p className="mt-2 text-2xl font-extrabold">{formatCents(data.deficitCents, currency)}</p></article>
+        <article className={`rounded-2xl p-5 ${data.deficitCents ? 'bg-red-950 text-white' : 'bg-brand-deep text-on-brand'}`}><p className="text-sm opacity-80">Falta dinero</p><p className="mt-2 text-2xl font-extrabold">{formatCents(data.deficitCents, currency)}</p></article>
       </section>
 
       <section
@@ -183,9 +202,7 @@ function HouseholdSimulator({ currentHousehold }) {
             <p className="mt-2 text-sm leading-6 text-text-muted">{status.description}</p>
           </div>
         </div>
-        <div className="mt-4">
-          <StatusBadge>Estado API: {data.financialStatus}</StatusBadge>
-        </div>
+        {data.funding ? <FundingExplanation currency={currency} funding={data.funding} basis={data.fundingBasis} /> : null}
       </section>
 
       <section aria-labelledby="simulation-payments">
