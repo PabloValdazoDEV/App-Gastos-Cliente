@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState, LoadingState } from '../components/ui/FeedbackStates';
 import { PageHeader } from '../components/ui/PageHeader';
+import { MonthTabs } from '../features/finance/components/MonthTabs';
 import { financeService } from '../features/finance/financeService';
 import { formatCents } from '../features/finance/money';
 import { useHousehold } from '../features/households/useHousehold';
@@ -70,9 +71,9 @@ export function BudgetPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader
-        title="Presupuesto mensual estándar"
-      />
+      <PageHeader title="Mes" />
+      <MonthTabs />
+      <h2 className="text-xl font-extrabold">Desglose de la previsión mensual</h2>
       <MoreInfo>Las compras se incluyen por los pagos que corresponden a este mes. Una compra financiada aporta su entrada y sus cuotas del mes, no todo el precio del producto.</MoreInfo>
       {!budget.readiness.ready ? (
         <EmptyState

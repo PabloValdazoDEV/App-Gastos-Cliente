@@ -12,7 +12,6 @@ export const primaryNavigation = Object.freeze([
     to: '/dashboard',
     icon: House,
     end: true,
-    relatedPaths: ['/presupuesto'],
   },
   {
     label: 'Gastos',
@@ -22,10 +21,10 @@ export const primaryNavigation = Object.freeze([
   },
   { label: 'Calendario', to: '/calendario', icon: CalendarDays },
   {
-    label: 'Planificación',
+    label: 'Mes',
     to: '/planificacion',
     icon: ChartNoAxesCombined,
-    relatedPaths: ['/simulador'],
+    relatedPaths: ['/simulador', '/presupuesto'],
   },
   {
     label: 'Más',

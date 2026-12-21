@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   dashboard: vi.fn(), fundPlanning: vi.fn(), prepareMonth: vi.fn(), updateRecovery: vi.fn(), success: vi.fn(),
-  createPlanningExtra: vi.fn(), createRecovery: vi.fn(), fundingCheck: vi.fn(),
+  createPlanningExtra: vi.fn(), createRecovery: vi.fn(), fundingCheck: vi.fn(), plannings: vi.fn(),
   household: { currentHousehold: { currency: 'EUR', id: 'household-1' }, isPending: false },
 }));
 vi.mock('react-hot-toast', () => ({ default: { success: mocks.success, error: vi.fn() } }));
@@ -50,6 +50,8 @@ describe('PlanningPage salary month forecast', () => {
     vi.resetAllMocks();
     mocks.household.currentHousehold = { currency: 'EUR', id: 'household-1' };
     mocks.dashboard.mockResolvedValue(forecast());
+    // October is already prepared, so «Mes» opens November.
+    mocks.plannings.mockResolvedValue([{ year: 2026, month: 10 }]);
     mocks.prepareMonth.mockResolvedValue({ id: 'planning-1' });
     mocks.fundPlanning.mockResolvedValue({ id: 'planning-1' });
     mocks.updateRecovery.mockResolvedValue({});
@@ -72,7 +74,7 @@ describe('PlanningPage salary month forecast', () => {
   it('salary in October defaults to November 1–30, with matching preview and saved request', async () => {
     const user = userEvent.setup();
     const { invalidate } = renderPage();
-    expect(screen.getByLabelText('Mes a financiar')).toHaveValue('2026-11');
+    expect(await screen.findByLabelText('Mes a financiar')).toHaveValue('2026-11');
     expect(screen.getByText(/del día 1 al 30/)).toBeVisible();
     // Without funding data (older server) step 1 saves the forecast directly.
     await answerStep1(user);
@@ -287,7 +289,7 @@ describe('PlanningPage salary month forecast', () => {
     refresh();
     await waitFor(() => expect(screen.getByLabelText('Saldo de la cuenta conjunta')).toHaveValue('120,00'));
     expect(screen.getByLabelText('Saldo personal de Pablo')).toHaveValue('0,00');
-    expect(screen.getByLabelText('Mes a financiar')).toHaveValue('2026-11');
+    expect(await screen.findByLabelText('Mes a financiar')).toHaveValue('2026-11');
   });
   it('late response for a different month does not toast or refetch active forms', async () => {
     const user = userEvent.setup();

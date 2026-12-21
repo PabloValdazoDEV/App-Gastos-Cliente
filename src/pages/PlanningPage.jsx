@@ -7,12 +7,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState, LoadingState } from '../components/ui/FeedbackStates';
 import { PageHeader } from '../components/ui/PageHeader';
+import { MonthTabs } from '../features/finance/components/MonthTabs';
 import { ContributionBreakdown } from '../features/finance/components/ContributionBreakdown';
 import { PlanningBudgetDetails } from '../features/finance/components/PlanningBudgetDetails';
 import { PlanningCorrections } from '../features/finance/components/PlanningCorrections';
 import { PlanningExtras } from '../features/finance/components/PlanningExtras';
 import { PrepareMonthWizard } from '../features/finance/components/PrepareMonthWizard';
-import { isPlanningMonth, nextPlanningMonth, planningMonthLabel } from '../features/finance/planningMonth';
+import { defaultPlanningMonth, isPlanningMonth, planningMonthLabel } from '../features/finance/planningMonth';
 import { financeService } from '../features/finance/financeService';
 import { eurosInputToCents, formatCents, isoDate } from '../features/finance/money';
 import { useHousehold } from '../features/households/useHousehold';
@@ -263,19 +264,29 @@ function MonthPlanning({ currentHousehold, month }) {
         </section>
       ) : null}
 
-      <Link className="inline-flex min-h-12 items-center rounded-xl border border-border-strong px-5 py-3 text-sm font-bold text-brand-strong hover:bg-brand-soft" to="/simulador">
-        Simular otra fecha o una recuperación
-      </Link>
     </div>
   );
 }
 
 function HouseholdPlanning({ currentHousehold }) {
   const [params] = useSearchParams();
-  const [month, setMonth] = useState(() => isPlanningMonth(params.get('mes') ?? '') ? params.get('mes') : nextPlanningMonth(todayIso()));
+  const requested = isPlanningMonth(params.get('mes') ?? '') ? params.get('mes') : null;
+  const plannings = useQuery({
+    enabled: !requested,
+    queryKey: ['plannings', currentHousehold.id],
+    queryFn: () => financeService.plannings(currentHousehold.id),
+  });
+  if (!requested && plannings.isPending) return <LoadingState />;
+  const initial = requested ?? defaultPlanningMonth(todayIso(), Array.isArray(plannings.data) ? plannings.data : []);
+  return <HouseholdPlanningMonth currentHousehold={currentHousehold} initialMonth={initial} key={initial} />;
+}
+
+function HouseholdPlanningMonth({ currentHousehold, initialMonth }) {
+  const [month, setMonth] = useState(initialMonth);
   const lastDay = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0)).getUTCDate();
   return <div className="space-y-6">
-    <PageHeader title="Planificación mensual" />
+    <PageHeader title="Mes" />
+    <MonthTabs />
     <section className="rounded-2xl border border-border bg-surface p-5">
       <label className="block text-sm font-bold" htmlFor="planning-month">Mes a financiar</label>
       <input className="mt-2 min-h-12 max-w-full rounded-xl border border-border-strong px-3" id="planning-month" max="2200-12" min="2000-01" onChange={(event) => { if (isPlanningMonth(event.target.value)) setMonth(event.target.value); }} type="month" value={month} />

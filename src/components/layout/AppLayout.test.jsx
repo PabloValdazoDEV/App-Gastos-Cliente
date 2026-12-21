@@ -67,7 +67,7 @@ describe('AppLayout', () => {
       'Inicio',
       'Gastos',
       'Calendario',
-      'Planificación',
+      'Mes',
       'Más',
     ]);
   });
@@ -170,7 +170,7 @@ describe('AppLayout', () => {
       </WithHousehold>,
     );
 
-    const planningLinks = screen.getAllByRole('link', { name: 'Planificación' });
+    const planningLinks = screen.getAllByRole('link', { name: 'Mes' });
     expect(planningLinks).toHaveLength(2);
     planningLinks.forEach((link) => {
       expect(link).toHaveAttribute('aria-current', 'page');

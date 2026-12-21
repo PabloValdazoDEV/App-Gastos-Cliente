@@ -7,6 +7,7 @@ import { Link } from 'react-router-dom';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorState, LoadingState } from '../components/ui/FeedbackStates';
 import { PageHeader } from '../components/ui/PageHeader';
+import { MonthTabs } from '../features/finance/components/MonthTabs';
 import { financeService } from '../features/finance/financeService';
 import { eurosInputToCents, formatCents } from '../features/finance/money';
 import { useHousehold } from '../features/households/useHousehold';
@@ -115,7 +116,9 @@ function HouseholdSimulator({ currentHousehold }) {
     label: 'Estado no disponible',
   };
   const upcomingPayments = data.upcomingPayments ?? [];
-  const reserveLines = data.reserveLines ?? [];
+  // Overdue payments are already in "Atrasado"; this list is what is being
+  // saved for payments still to come.
+  const reserveLines = (data.reserveLines ?? []).filter((line) => !line.overdue);
   const immediateContributionCents = data.deficitCents;
   const totalWithImmediateContributionCents =
     data.monthlyStandardBudgetCents + immediateContributionCents;
@@ -158,7 +161,9 @@ function HouseholdSimulator({ currentHousehold }) {
 
   return (
     <div className="space-y-8">
-      <PageHeader title="Simulador financiero" />
+      <PageHeader title="Mes" />
+      <MonthTabs />
+      <h2 className="text-xl font-extrabold">¿Y si…? Otra fecha u otro saldo</h2>
       <form
         className="grid gap-4 rounded-2xl border border-border bg-surface p-5 sm:grid-cols-2"
         onSubmit={(event) => {
@@ -182,9 +187,8 @@ function HouseholdSimulator({ currentHousehold }) {
         <button className="min-h-12 rounded-xl bg-brand px-5 font-bold text-on-brand sm:col-span-2 sm:justify-self-start" type="submit">Actualizar simulación</button>
       </form>
 
-      <section className="grid gap-3 sm:grid-cols-3" aria-label="Resultado de la simulación">
-        <article className="rounded-2xl border border-border bg-surface p-5"><p className="text-sm text-text-muted">Estándar mensual</p><p className="mt-2 text-2xl font-extrabold">{formatCents(data.monthlyStandardBudgetCents, currency)}</p></article>
-        <article className="rounded-2xl border border-border bg-surface p-5"><p className="text-sm text-text-muted">Reserva a esa fecha</p><p className="mt-2 text-2xl font-extrabold">{formatCents(data.theoreticalReserveCents, currency)}</p></article>
+      <section className="grid gap-3 sm:grid-cols-2" aria-label="Resultado de la simulación">
+        <article className="rounded-2xl border border-border bg-surface p-5"><p className="text-sm text-text-muted">Aportación conjunta del mes</p><p className="mt-2 text-2xl font-extrabold">{formatCents(data.monthlyStandardBudgetCents, currency)}</p></article>
         <article className={`rounded-2xl p-5 ${data.deficitCents ? 'bg-red-950 text-white' : 'bg-brand-deep text-on-brand'}`}><p className="text-sm opacity-80">Falta dinero</p><p className="mt-2 text-2xl font-extrabold">{formatCents(data.deficitCents, currency)}</p></article>
       </section>
 
@@ -241,8 +245,8 @@ function HouseholdSimulator({ currentHousehold }) {
         <div className="flex items-center gap-3">
           <WalletCards aria-hidden="true" className="size-6 text-brand-strong" />
           <div>
-            <h2 className="text-lg font-bold" id="simulation-reserve-lines">Desglose de la reserva teórica</h2>
-            <p className="text-sm text-text-muted">Importe acumulado dentro del ciclo de cada gasto periódico común.</p>
+            <h2 className="text-lg font-bold" id="simulation-reserve-lines">Ahorro para pagos grandes</h2>
+            <p className="text-sm text-text-muted">Lo que ya debería estar ahorrado para cada pago común que no es mensual.</p>
           </div>
         </div>
         {reserveLines.length ? (
@@ -258,11 +262,11 @@ function HouseholdSimulator({ currentHousehold }) {
                   </div>
                   <dl className="grid grid-cols-2 gap-x-5 gap-y-1 text-sm sm:text-right">
                     <div>
-                      <dt className="text-xs text-text-muted">Reservado a fecha</dt>
+                      <dt className="text-xs text-text-muted">Ahorrado a esa fecha</dt>
                       <dd className="font-extrabold">{formatCents(line.reserveCents, currency)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-text-muted">Objetivo</dt>
+                      <dt className="text-xs text-text-muted">Importe del pago</dt>
                       <dd className="font-extrabold">{formatCents(line.targetAmountCents, currency)}</dd>
                     </div>
                   </dl>
@@ -271,7 +275,7 @@ function HouseholdSimulator({ currentHousehold }) {
             ))}
           </ul>
         ) : (
-          <p className="mt-4 rounded-2xl bg-surface-muted p-4 text-sm text-text-muted">No hay gastos periódicos que generen reserva teórica en esta fecha.</p>
+          <p className="mt-4 rounded-2xl bg-surface-muted p-4 text-sm text-text-muted">No hay pagos grandes pendientes de ahorrar en esta fecha.</p>
         )}
       </section>
 

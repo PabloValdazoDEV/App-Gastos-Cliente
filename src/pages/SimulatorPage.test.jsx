@@ -88,8 +88,8 @@ describe('SimulatorPage', () => {
     expect(screen.getByText(/Quedan 2 días/)).toBeInTheDocument();
     expect(screen.getByText('Seguro del coche')).toBeInTheDocument();
     expect(screen.getByText(/Quedan 10 días/)).toBeInTheDocument();
-    expect(screen.getByText('Reservado a fecha')).toBeInTheDocument();
-    expect(screen.getByText('Objetivo')).toBeInTheDocument();
+    expect(screen.getByText('Ahorrado a esa fecha')).toBeInTheDocument();
+    expect(screen.getByText('Importe del pago')).toBeInTheDocument();
     expect(screen.getByLabelText('Fecha a simular').parentElement).toHaveClass('min-w-0');
   });
 
