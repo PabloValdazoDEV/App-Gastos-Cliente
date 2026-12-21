@@ -51,7 +51,7 @@ function estimatedLabel(lines) {
   return `Estimado (${names.slice(0, 2).join(', ')}${names.length > 2 ? '…' : ''})`;
 }
 
-export function MonthlyAccountOverview({ overview, currency, scope, title, forecastReady = true }) {
+export function MonthlyAccountOverview({ overview, currency, scope, title, forecastReady = true, floorCents = null }) {
   const personal = scope === 'personal';
   const hasBalance = Number.isSafeInteger(overview.balanceCents);
   const negative = overview.projectedBalanceCents < 0;
@@ -69,6 +69,14 @@ export function MonthlyAccountOverview({ overview, currency, scope, title, forec
           <span className={`text-lg font-extrabold tabular-nums ${negative ? 'text-red-700' : 'text-brand-strong'}`}>{formatCents(Math.abs(overview.projectedBalanceCents), currency)}</span>
         </p>
       ) : <p className="mt-2 text-sm leading-6 text-text-muted">Anota tu saldo en Cuentas para ver si cubre lo pendiente.</p>}
+      {forecastReady && Number.isSafeInteger(floorCents) && floorCents > 0 ? (
+        <div className="mt-3 rounded-xl bg-surface p-3">
+          <p className="text-sm font-semibold">No bajes de <span className="text-lg font-extrabold tabular-nums">{formatCents(floorCents, currency)}</span></p>
+          {hasBalance && overview.balanceCents < floorCents
+            ? <p className="mt-1 text-sm font-semibold text-red-700" role="status">Faltan {formatCents(floorCents - overview.balanceCents, currency)}. <Link className="underline" to="/planificacion">Prepara el mes</Link> para cubrirlo.</p>
+            : <p className="mt-1 text-xs leading-5 text-text-muted">Lo pendiente de este mes, lo atrasado y lo ahorrado para pagos grandes, como seguros anuales.</p>}
+        </div>
+      ) : null}
     </div>
     <div className="space-y-4 p-5">
       <div>

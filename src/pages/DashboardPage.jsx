@@ -8,6 +8,7 @@ import { ErrorState, LoadingState } from '../components/ui/FeedbackStates';
 import { PageHeader } from '../components/ui/PageHeader';
 import { ContributionCard, DuePaymentsCard } from '../features/finance/components/HomeSummary';
 import { MonthlyAccountOverview } from '../features/finance/components/MonthlyAccountOverview';
+import { jointFloorCents } from '../features/finance/homeSummary';
 import { financeService } from '../features/finance/financeService';
 import { isoDate } from '../features/finance/money';
 import { nextPlanningMonth, planningMonthLabel } from '../features/finance/planningMonth';
@@ -49,7 +50,7 @@ export function DashboardPage() {
       </div>
       {!data.budget.readiness.ready ? <p className="rounded-xl border border-border bg-surface p-4 text-sm leading-6" role="status">Falta completar el reparto del hogar. Mostramos los gastos registrados, pero la estimación mensual aún está incompleta. <Link className="inline-flex min-h-11 items-center font-bold text-brand-strong underline" to="/hogar">Completar reparto</Link></p> : null}
       {overview?.common ? <div className="grid min-w-0 items-start gap-5 xl:grid-cols-2">
-        <MonthlyAccountOverview currency={data.household.currency} overview={overview.common} scope="common" title="Cuenta conjunta" forecastReady={data.budget.readiness.ready} />
+        <MonthlyAccountOverview currency={data.household.currency} floorCents={jointFloorCents(data.fundingBasis)} overview={overview.common} scope="common" title="Cuenta conjunta" forecastReady={data.budget.readiness.ready} />
         {overview.personal ? <MonthlyAccountOverview currency={data.household.currency} overview={overview.personal} scope="personal" title="Tus cuentas personales" forecastReady={data.budget.readiness.ready} /> : <section className="min-w-0 rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-lg font-bold">Tus gastos personales</h2>
           <p className="mt-2 text-sm leading-6 text-text-muted">Vincula tu usuario a una persona del hogar para ver aquí tus datos. Los de otras personas son privados.</p>

@@ -4,8 +4,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ registerPayment: vi.fn() }));
-vi.mock('../financeService', () => ({ financeService: { registerPayment: mocks.registerPayment } }));
+const mocks = vi.hoisted(() => ({ registerPayment: vi.fn(), fundPlanning: vi.fn() }));
+vi.mock('../financeService', () => ({ financeService: { registerPayment: mocks.registerPayment, fundPlanning: mocks.fundPlanning } }));
 
 import { dueLabel } from '../homeSummary';
 import { ContributionCard, DuePaymentsCard } from './HomeSummary';
@@ -34,6 +34,31 @@ describe('Inicio: transferencia a la conjunta', () => {
     expect(screen.getByText('500,00 €')).toBeInTheDocument();
     expect(screen.getByText('1220,00 €')).toBeInTheDocument();
     expect(screen.getByText(/No van a la conjunta/)).toBeInTheDocument();
+  });
+
+  it('«Ya está transferido» marca la aportación conjunta del mes preparado desde Inicio', async () => {
+    mocks.fundPlanning.mockResolvedValue({ id: 'plan-1' });
+    const user = userEvent.setup();
+    renderWithClient(<ContributionCard
+      data={{ household: { ...household, id: 'home' }, planning: { id: 'plan-1', stateVersion: 3, contributions: [
+        { householdPersonId: 'p2', personName: 'Luis', canConfirmPersonal: true, standardHouseholdCents: 70_000, temporaryAdjustmentCents: 0, personalExpenseCents: 0, funding: { commonConfirmed: false }, extraFunding: { agreedCents: 0, pendingCents: 0 } },
+      ] } }}
+      month="2026-11"
+      monthLabel="noviembre de 2026"
+    />);
+    await user.click(screen.getByRole('button', { name: 'Ya está transferido' }));
+    await waitFor(() => expect(mocks.fundPlanning).toHaveBeenCalledWith({ householdId: 'home', planningId: 'plan-1', scope: 'HOUSEHOLD', expectedVersion: 3 }));
+  });
+
+  it('sin preparar el mes no ofrece marcar la transferencia', () => {
+    renderWithClient(<ContributionCard
+      data={{ household, planning: null, viewerPersonId: 'p2', budget: { readiness: { ready: true }, contributions: [
+        { personId: 'p2', personName: 'Luis', standardHouseholdCents: 16_792, personalExpenseCents: 0 },
+      ] } }}
+      month="2026-11"
+      monthLabel="noviembre de 2026"
+    />);
+    expect(screen.queryByRole('button', { name: 'Ya está transferido' })).not.toBeInTheDocument();
   });
 
   it('cuando la conjunta ya está transferida solo queda lo extra pendiente', () => {

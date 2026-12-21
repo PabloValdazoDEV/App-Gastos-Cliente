@@ -43,7 +43,9 @@ export function ContributionCard({ data, month, monthLabel, nextMonth, nextMonth
     );
   }
 
-  const { viewer, people, prepared, totalJointCents } = contribution;
+  const { viewer, people, prepared, totalJointCents, jointConfirmed } = contribution;
+  // One tap from Inicio instead of going to Planificación.
+  const canMarkTransferred = prepared && !jointConfirmed && Boolean(planning?.id) && Boolean(viewer);
   const others = people.filter((person) => !person.isViewer);
   const status = !prepared
     ? 'Estimación con los gastos de hoy. Se fija al preparar el mes.'
@@ -83,12 +85,37 @@ export function ContributionCard({ data, month, monthLabel, nextMonth, nextMonth
       ) : null}
       {notices}
       <div className="mt-3 flex flex-wrap items-center gap-2">
+        {canMarkTransferred ? <MarkTransferredButton householdId={data.household.id} planning={planning} /> : null}
         <Link className={`${secondaryLink} bg-surface`} to={`/planificacion?mes=${month}`}>
           {prepared ? 'Ver detalle' : 'Preparar el mes'}
         </Link>
         {nextLink}
       </div>
     </section>
+  );
+}
+
+function MarkTransferredButton({ householdId, planning }) {
+  const queryClient = useQueryClient();
+  const mutation = useMutation({
+    mutationFn: () => financeService.fundPlanning({
+      householdId, planningId: planning.id, scope: 'HOUSEHOLD',
+      ...(planning.stateVersion === undefined ? {} : { expectedVersion: planning.stateVersion }),
+    }),
+    onSuccess: async () => {
+      await invalidateBudgetQueries(queryClient, householdId);
+      toast.success('Transferencia a la conjunta marcada como hecha.');
+    },
+    onError: async (error) => {
+      if (error?.status === 409) await invalidateBudgetQueries(queryClient, householdId);
+      toast.error(error?.message ?? 'No se ha podido marcar la transferencia.');
+    },
+  });
+  return (
+    <button className={primaryButton} disabled={mutation.isPending} onClick={() => mutation.mutate()} type="button">
+      <Check aria-hidden="true" className="size-4" />
+      {mutation.isPending ? 'Guardando…' : 'Ya está transferido'}
+    </button>
   );
 }
 

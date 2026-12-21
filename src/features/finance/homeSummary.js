@@ -39,7 +39,9 @@ export function jointContribution(data) {
         personalCents: item.personalAmountsHidden ? null : item.personalExpenseCents ?? 0,
       };
     });
-    return summarize(true, people);
+    // The joint transfer is confirmed for the whole household at once.
+    const jointConfirmed = prepared.every((item) => item.funding?.commonConfirmed);
+    return { ...summarize(true, people), jointConfirmed };
   }
   if (!data.budget?.readiness?.ready || !data.budget?.contributions?.length) return null;
   const people = data.budget.contributions.map((item) => ({
@@ -50,7 +52,7 @@ export function jointContribution(data) {
     pendingCents: null,
     personalCents: item.personalExpenseCents ?? 0,
   }));
-  return summarize(false, people);
+  return { ...summarize(false, people), jointConfirmed: false };
 }
 
 function summarize(prepared, people) {
@@ -60,4 +62,15 @@ function summarize(prepared, people) {
     viewer: people.find((person) => person.isViewer) ?? null,
     totalJointCents: people.reduce((sum, person) => sum + person.jointCents, 0),
   };
+}
+
+/*
+ * "No bajes de": the minimum the joint account must hold right now so every
+ * payment is covered: what is still due this month, what is overdue, and the
+ * savings that should already exist for later big payments (insurance…).
+ * Same figure as "Necesita la cuenta conjunta" in Preparar el mes.
+ */
+export function jointFloorCents(fundingBasis) {
+  if (!fundingBasis) return null;
+  return (fundingBasis.pendingThisMonthCents ?? 0) + (fundingBasis.overdueCents ?? 0) + (fundingBasis.reserveForLaterCents ?? 0);
 }
