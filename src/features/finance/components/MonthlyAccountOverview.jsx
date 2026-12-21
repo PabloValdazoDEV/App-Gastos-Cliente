@@ -51,7 +51,7 @@ function estimatedLabel(lines) {
   return `Estimado (${names.slice(0, 2).join(', ')}${names.length > 2 ? '…' : ''})`;
 }
 
-export function MonthlyAccountOverview({ overview, currency, scope, title, forecastReady = true, floorCents = null }) {
+export function MonthlyAccountOverview({ overview, currency, scope, title, forecastReady = true, floorCents = null, pendingContributionCents = 0 }) {
   const personal = scope === 'personal';
   const hasBalance = Number.isSafeInteger(overview.balanceCents);
   const negative = overview.projectedBalanceCents < 0;
@@ -72,9 +72,11 @@ export function MonthlyAccountOverview({ overview, currency, scope, title, forec
       {forecastReady && Number.isSafeInteger(floorCents) && floorCents > 0 ? (
         <div className="mt-3 rounded-xl bg-surface p-3">
           <p className="text-sm font-semibold">No bajes de <span className="text-lg font-extrabold tabular-nums">{formatCents(floorCents, currency)}</span></p>
-          {hasBalance && overview.balanceCents < floorCents
-            ? <p className="mt-1 text-sm font-semibold text-red-700" role="status">Faltan {formatCents(floorCents - overview.balanceCents, currency)}. <Link className="underline" to="/planificacion">Prepara el mes</Link> para cubrirlo.</p>
-            : <p className="mt-1 text-xs leading-5 text-text-muted">Lo pendiente de este mes, lo atrasado y lo ahorrado para pagos grandes, como seguros anuales.</p>}
+          {hasBalance && overview.balanceCents + pendingContributionCents < floorCents
+            ? <p className="mt-1 text-sm font-semibold text-red-700" role="status">Faltan {formatCents(floorCents - overview.balanceCents - pendingContributionCents, currency)}{pendingContributionCents > 0 ? ', incluso con la transferencia del mes' : ''}. <Link className="underline" to="/planificacion">Prepara el mes</Link> para cubrirlo.</p>
+            : hasBalance && overview.balanceCents < floorCents
+              ? <p className="mt-1 text-sm leading-6" role="status">Llega cuando entre la transferencia del mes ({formatCents(pendingContributionCents, currency)}).</p>
+              : <p className="mt-1 text-xs leading-5 text-text-muted">Lo pendiente de este mes, lo atrasado y lo ahorrado para pagos grandes, como seguros anuales.</p>}
         </div>
       ) : null}
     </div>

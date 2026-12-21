@@ -102,7 +102,7 @@ describe('Inicio: saldo y gastos del mes', () => {
 
   it('«No bajes de» muestra el mínimo de la conjunta y avisa si el saldo no llega', async () => {
     financeService.dashboard.mockResolvedValue(dashboardData({
-      fundingBasis: { pendingThisMonthCents: 16_210, overdueCents: 90_499, reserveForLaterCents: 34_619 },
+      fundingBasis: { pendingThisMonthCents: 16_210, overdueCents: 90_499, reserveForLaterCents: 34_619, plannedContributionCents: 0 },
       monthlyOverview: { common: overview({ balanceCents: 135000, projectedBalanceCents: 28291, overdueCents: 90499 }), personal: null },
     }));
     renderDashboard();
@@ -110,6 +110,18 @@ describe('Inicio: saldo y gastos del mes', () => {
     expect(within(common).getByText('No bajes de')).toBeVisible();
     expect(within(common).getByText('1413,28 €')).toBeVisible();
     expect(within(common).getByRole('status')).toHaveTextContent('Faltan 63,28 €');
+  });
+
+  it('si la transferencia del mes aún no se ha hecho y la cubre, no dice que falte dinero', async () => {
+    financeService.dashboard.mockResolvedValue(dashboardData({
+      fundingBasis: { pendingThisMonthCents: 16_210, overdueCents: 90_499, reserveForLaterCents: 38_219, plannedContributionCents: 26_752 },
+      monthlyOverview: { common: overview({ balanceCents: 135000, projectedBalanceCents: 24691, overdueCents: 94099 }), personal: null },
+    }));
+    renderDashboard();
+    const common = await screen.findByRole('region', { name: 'Cuenta conjunta' });
+    expect(within(common).getByText('1449,28 €')).toBeVisible();
+    expect(within(common).getByRole('status')).toHaveTextContent('Llega cuando entre la transferencia del mes (267,52 €)');
+    expect(within(common).queryByText(/Faltan/)).not.toBeInTheDocument();
   });
 
   it('lo atrasado de meses anteriores aparece aparte y se resta de lo que quedaría', async () => {
