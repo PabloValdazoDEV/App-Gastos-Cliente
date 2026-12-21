@@ -17,31 +17,50 @@ function renderWithClient(ui) {
   return render(<QueryClientProvider client={client}><MemoryRouter>{ui}</MemoryRouter></QueryClientProvider>);
 }
 
-describe('Inicio: tu aportación', () => {
-  it('muestra la aportación preparada y lo que queda por ingresar', () => {
+describe('Inicio: transferencia a la conjunta', () => {
+  it('mes preparado: tu transferencia a la conjunta, lo que pone el resto y tus gastos personales aparte', () => {
     renderWithClient(<ContributionCard
       data={{ household, planning: { contributions: [
-        { canConfirmPersonal: false, totalRecommendedCents: 50_000, totalPendingCents: 50_000 },
-        { canConfirmPersonal: true, totalRecommendedCents: 82_000, totalPendingCents: 30_000, extraFunding: { agreedCents: 0 } },
+        { householdPersonId: 'p1', personName: 'Ana', canConfirmPersonal: false, personalAmountsHidden: true, standardHouseholdCents: 50_000, temporaryAdjustmentCents: 0, personalExpenseCents: 0, funding: { commonConfirmed: false } },
+        { householdPersonId: 'p2', personName: 'Luis', canConfirmPersonal: true, standardHouseholdCents: 70_000, temporaryAdjustmentCents: 2_000, personalExpenseCents: 10_000, funding: { commonConfirmed: false }, extraFunding: { agreedCents: 0, pendingCents: 0 } },
       ] } }}
       month="2026-11"
       monthLabel="noviembre de 2026"
     />);
-    expect(screen.getByRole('heading', { name: 'Tu aportación de noviembre de 2026' })).toBeInTheDocument();
-    expect(screen.getByText('820,00 €')).toBeInTheDocument();
-    expect(screen.getByText('Te queda por ingresar 300,00 €.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Tu transferencia a la conjunta en noviembre de 2026' })).toBeInTheDocument();
+    expect(screen.getByText('720,00 €')).toBeInTheDocument();
+    expect(screen.getByText('Te queda por transferir 720,00 €.')).toBeInTheDocument();
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(screen.getByText('500,00 €')).toBeInTheDocument();
+    expect(screen.getByText('1220,00 €')).toBeInTheDocument();
+    expect(screen.getByText(/No van a la conjunta/)).toBeInTheDocument();
   });
 
-  it('sin preparar el mes muestra la estimación de la persona que mira', () => {
+  it('cuando la conjunta ya está transferida solo queda lo extra pendiente', () => {
     renderWithClient(<ContributionCard
-      data={{ household, planning: null, viewerPersonId: 'p2', budget: { readiness: { ready: true }, contributions: [
-        { personId: 'p1', totalStandardCents: 50_000 },
-        { personId: 'p2', totalStandardCents: 61_050 },
+      data={{ household, planning: { contributions: [
+        { householdPersonId: 'p2', personName: 'Luis', canConfirmPersonal: true, standardHouseholdCents: 70_000, temporaryAdjustmentCents: 0, personalExpenseCents: 0, funding: { commonConfirmed: true }, extraFunding: { agreedCents: 5_000, pendingCents: 5_000 } },
       ] } }}
       month="2026-11"
       monthLabel="noviembre de 2026"
     />);
-    expect(screen.getByText('610,50 €')).toBeInTheDocument();
+    expect(screen.getByText('750,00 €')).toBeInTheDocument();
+    expect(screen.getByText('Te queda por transferir 50,00 €.')).toBeInTheDocument();
+  });
+
+  it('sin preparar el mes estima solo la parte de la conjunta, sin los gastos personales', () => {
+    renderWithClient(<ContributionCard
+      data={{ household, planning: null, viewerPersonId: 'p2', budget: { readiness: { ready: true }, contributions: [
+        { personId: 'p1', personName: 'Ana', standardHouseholdCents: 11_194, personalExpenseCents: 0 },
+        { personId: 'p2', personName: 'Luis', standardHouseholdCents: 16_792, personalExpenseCents: 3_850 },
+      ] } }}
+      month="2026-11"
+      monthLabel="noviembre de 2026"
+    />);
+    expect(screen.getByText('167,92 €')).toBeInTheDocument();
+    expect(screen.getByText('279,86 €')).toBeInTheDocument();
+    expect(screen.getByText('38,50 €')).toBeInTheDocument();
+    expect(screen.queryByText('206,42 €')).not.toBeInTheDocument();
     expect(screen.getByText(/Estimación con los gastos de hoy/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Preparar el mes' })).toHaveAttribute('href', '/planificacion?mes=2026-11');
   });

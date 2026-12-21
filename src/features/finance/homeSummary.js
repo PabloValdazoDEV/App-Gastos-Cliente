@@ -16,21 +16,48 @@ export function dueLabel(dueDate, today = todayIso()) {
 }
 
 /*
- * The viewer's own contribution for the month: the prepared one when the
- * month is prepared (with what is still pending), otherwise today's estimate.
+ * What goes to the joint account this month, kept apart from personal
+ * expenses (those never travel to the joint account). Uses the prepared month
+ * when there is one, otherwise today's estimate.
+ * - viewer: the person looking, when they are a member of the split.
+ * - people: every person's joint transfer, for "lo que pone cada uno".
  */
-export function viewerContribution(data) {
-  const prepared = data.planning?.contributions?.find((item) => item.canConfirmPersonal);
+export function jointContribution(data) {
+  const prepared = data.planning?.contributions?.length ? data.planning.contributions : null;
   if (prepared) {
-    return {
-      prepared: true,
-      totalCents: prepared.totalRecommendedCents + (prepared.extraFunding?.agreedCents ?? 0),
-      pendingCents: prepared.totalPendingCents ?? null,
-    };
+    const people = prepared.map((item) => {
+      const extra = item.extraFunding ?? {};
+      const jointCents = (item.standardHouseholdCents ?? 0) + (item.temporaryAdjustmentCents ?? 0) + (extra.agreedCents ?? 0);
+      const pendingCents = (item.funding?.commonConfirmed ? 0 : (item.standardHouseholdCents ?? 0) + (item.temporaryAdjustmentCents ?? 0))
+        + (extra.pendingCents ?? 0);
+      return {
+        id: item.householdPersonId,
+        name: item.personName,
+        isViewer: Boolean(item.canConfirmPersonal),
+        jointCents,
+        pendingCents,
+        personalCents: item.personalAmountsHidden ? null : item.personalExpenseCents ?? 0,
+      };
+    });
+    return summarize(true, people);
   }
-  const estimate = data.viewerPersonId
-    ? data.budget?.contributions?.find((item) => item.personId === data.viewerPersonId)
-    : null;
-  if (!estimate || !data.budget?.readiness?.ready) return null;
-  return { prepared: false, totalCents: estimate.totalStandardCents, pendingCents: null };
+  if (!data.budget?.readiness?.ready || !data.budget?.contributions?.length) return null;
+  const people = data.budget.contributions.map((item) => ({
+    id: item.personId,
+    name: item.personName,
+    isViewer: Boolean(data.viewerPersonId) && item.personId === data.viewerPersonId,
+    jointCents: item.standardHouseholdCents ?? 0,
+    pendingCents: null,
+    personalCents: item.personalExpenseCents ?? 0,
+  }));
+  return summarize(false, people);
+}
+
+function summarize(prepared, people) {
+  return {
+    prepared,
+    people,
+    viewer: people.find((person) => person.isViewer) ?? null,
+    totalJointCents: people.reduce((sum, person) => sum + person.jointCents, 0),
+  };
 }

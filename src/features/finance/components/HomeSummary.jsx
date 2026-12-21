@@ -8,12 +8,12 @@ import { formatCivilDate, todayIso } from '../../../pages/expensePageUtils';
 import { financeService } from '../financeService';
 import { invalidateBudgetQueries } from '../invalidateBudgetQueries';
 import { formatCents } from '../money';
-import { daysBetween, dueLabel, viewerContribution } from '../homeSummary';
+import { daysBetween, dueLabel, jointContribution } from '../homeSummary';
 
 const secondaryLink = 'inline-flex min-h-11 items-center justify-center rounded-xl border border-border-strong px-4 py-2 text-sm font-bold text-brand-strong hover:bg-brand-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 export function ContributionCard({ data, month, monthLabel, nextMonth, nextMonthLabel }) {
-  const contribution = viewerContribution(data);
+  const contribution = jointContribution(data);
   const currency = data.household.currency;
   const planning = data.planning;
   const nextLink = nextMonth ? (
@@ -22,19 +22,18 @@ export function ContributionCard({ data, month, monthLabel, nextMonth, nextMonth
     </Link>
   ) : null;
 
-  const extrasPending = planning?.extraFunding?.pendingCents > 0;
   const notices = (
     <>
-      {extrasPending ? <p className="mt-1 text-sm font-semibold" role="status">Hay aportaciones extra pendientes de ingresar.</p> : null}
-      {planning?.budgetChangedSincePreparation ? <p className="mt-1 text-sm text-text-muted" role="status">Los gastos han cambiado desde que lo preparaste; revisa las diferencias en Planificación.</p> : null}
+      {planning?.extraFunding?.pendingCents > 0 ? <p className="mt-2 text-sm font-semibold" role="status">Hay aportaciones extra pendientes de ingresar.</p> : null}
+      {planning?.budgetChangedSincePreparation ? <p className="mt-2 text-sm text-text-muted" role="status">Los gastos han cambiado desde que lo preparaste; revisa las diferencias en Planificación.</p> : null}
     </>
   );
 
   if (!contribution) {
     return (
       <section aria-labelledby="my-contribution-heading" className="min-w-0 rounded-2xl border border-brand/30 bg-brand-soft p-5">
-        <h2 className="text-sm font-bold text-brand-strong" id="my-contribution-heading">Aportaciones de {monthLabel}</h2>
-        <p className="mt-1 text-sm leading-6 text-text-muted">Se calculan en Planificación.</p>
+        <h2 className="text-sm font-bold text-brand-strong" id="my-contribution-heading">A la cuenta conjunta en {monthLabel}</h2>
+        <p className="mt-1 text-sm leading-6 text-text-muted">Se calcula en Planificación.</p>
         {notices}
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Link className={`${secondaryLink} bg-surface`} to={`/planificacion?mes=${month}`}>{planning ? 'Ver aportaciones' : 'Preparar el mes'}</Link>
@@ -43,23 +42,49 @@ export function ContributionCard({ data, month, monthLabel, nextMonth, nextMonth
       </section>
     );
   }
-  const pending = contribution.pendingCents;
+
+  const { viewer, people, prepared, totalJointCents } = contribution;
+  const others = people.filter((person) => !person.isViewer);
+  const status = !prepared
+    ? 'Estimación con los gastos de hoy. Se fija al preparar el mes.'
+    : viewer
+      ? viewer.pendingCents > 0
+        ? `Te queda por transferir ${formatCents(viewer.pendingCents, currency)}.`
+        : 'Ya está transferido. ¡Listo este mes!'
+      : null;
 
   return (
     <section aria-labelledby="my-contribution-heading" className="min-w-0 rounded-2xl border border-brand/30 bg-brand-soft p-5">
-      <h2 className="text-sm font-bold text-brand-strong" id="my-contribution-heading">Tu aportación de {monthLabel}</h2>
-      <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">{formatCents(contribution.totalCents, currency)}</p>
-      <p className="mt-1 text-sm leading-6 text-text-muted">
-        {contribution.prepared
-          ? pending > 0
-            ? `Te queda por ingresar ${formatCents(pending, currency)}.`
-            : 'Ya está todo ingresado. ¡Listo este mes!'
-          : 'Estimación con los gastos de hoy. Se fija al preparar el mes.'}
+      <h2 className="text-sm font-bold text-brand-strong" id="my-contribution-heading">
+        {viewer ? `Tu transferencia a la conjunta en ${monthLabel}` : `A la cuenta conjunta en ${monthLabel}`}
+      </h2>
+      <p className="mt-1 text-3xl font-extrabold tracking-tight tabular-nums">
+        {formatCents(viewer ? viewer.jointCents : totalJointCents, currency)}
       </p>
+      {status ? <p className="mt-1 text-sm leading-6 text-text-muted">{status}</p> : null}
+      {people.length > 1 ? (
+        <dl className="mt-3 space-y-1 border-t border-brand/20 pt-3 text-sm">
+          {others.map((person) => (
+            <div className="flex justify-between gap-3" key={person.id ?? person.name}>
+              <dt className="min-w-0 break-words text-text-muted">{person.name}</dt>
+              <dd className="shrink-0 font-semibold tabular-nums">{formatCents(person.jointCents, currency)}</dd>
+            </div>
+          ))}
+          <div className="flex justify-between gap-3">
+            <dt className="font-semibold">Total a la conjunta</dt>
+            <dd className="shrink-0 font-bold tabular-nums">{formatCents(totalJointCents, currency)}</dd>
+          </div>
+        </dl>
+      ) : null}
+      {viewer?.personalCents > 0 ? (
+        <p className="mt-3 text-sm leading-6 text-text-muted">
+          Aparte, tus gastos personales: <strong className="font-semibold text-text tabular-nums">{formatCents(viewer.personalCents, currency)}</strong>. No van a la conjunta.
+        </p>
+      ) : null}
       {notices}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <Link className={`${secondaryLink} bg-surface`} to={`/planificacion?mes=${month}`}>
-          {contribution.prepared ? 'Ver detalle' : 'Preparar el mes'}
+          {prepared ? 'Ver detalle' : 'Preparar el mes'}
         </Link>
         {nextLink}
       </div>
