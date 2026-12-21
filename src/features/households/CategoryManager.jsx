@@ -160,7 +160,7 @@ function CategoryForm({ category, isPending, onCancel, onSubmit, submitLabel }) 
             </span>
           </div>
           <p className="mt-1.5 text-xs leading-5 text-text-muted">
-            Desactivado: heredará el margen general del hogar.
+            Desactivado: las facturas, variables y puntuales con margen usan el general; los recurrentes, ninguno.
           </p>
         </div>
       </div>

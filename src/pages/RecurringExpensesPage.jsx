@@ -428,11 +428,11 @@ function RecurringForm({ categories, householdId, initialExpense = null, onClose
           <fieldset>
             <legend className="text-sm font-bold text-text">Margen de seguridad</legend>
             <MoreInfo className="mt-1">
-              El margen propio del gasto tiene prioridad sobre el de su categoría y el general.
+              Un gasto recurrente tiene importe conocido: no lleva el margen general. Solo lleva margen si se lo pones aquí o a su categoría.
             </MoreInfo>
             <div className="mt-2 grid gap-2 sm:grid-cols-2">
               {[
-                ['GENERAL', 'Heredar margen', 'Usa la categoría o el margen general.'],
+                ['GENERAL', 'Según la categoría', 'Usa el margen de su categoría, si tiene. Si no, ninguno.'],
                 ['SPECIFIC', 'Margen propio', 'Solo se aplica a este gasto.'],
               ].map(([value, label, description]) => (
                 <label
@@ -471,7 +471,7 @@ function RecurringForm({ categories, householdId, initialExpense = null, onClose
             <input className="mt-0.5 size-4 accent-brand" type="checkbox" {...register('withoutMargin')} />
             <span>
               <span className="block font-bold">Sin margen para este gasto</span>
-              <span className="mt-0.5 block text-xs leading-5 text-text-muted">Ignora el margen de la categoría y el margen general.</span>
+              <span className="mt-0.5 block text-xs leading-5 text-text-muted">Ignora el margen de la categoría.</span>
             </span>
           </label>
 
