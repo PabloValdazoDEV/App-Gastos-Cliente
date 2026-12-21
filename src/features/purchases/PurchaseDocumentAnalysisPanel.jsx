@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Sparkles } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useServerFeatures } from '../serverFeatures/useServerFeatures';
 
 import { queryKeys } from '../../api/queryKeys';
 import { ErrorState, LoadingState, SuccessNotice } from '../../components/ui/FeedbackStates';
@@ -25,6 +26,7 @@ function safeAnalysisError(error) {
 }
 
 function AnalysisWorkspace({ householdId, purchase, document, currency, initialAction, disabled, onClose }) {
+  const features = useServerFeatures();
   const queryClient = useQueryClient();
   const mounted = useRef(true);
   const lock = useRef(false);
@@ -138,7 +140,7 @@ function AnalysisWorkspace({ householdId, purchase, document, currency, initialA
     {stale ? <div className="min-w-0 space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950"><p className="text-sm" role="alert">La compra ha cambiado desde que abriste esta revisión. Revisa la versión actual antes de confirmar. No se ha aplicado este borrador.</p><button className={button} disabled={!authorizedHistory || busy || disabled} onClick={() => requestChoice(history.data.find((analysis) => analysis.id === selected?.id))} type="button">Revisar con datos actuales</button></div> : null}
     {selected && !history.isError ? selected.status === 'COMPLETED' && selected.extractedData ? <PurchaseDocumentAnalysisReview analysis={selected} currency={currency} disabled={disabled || Boolean(prompt) || analyze.isPending} error={!stale ? confirm.error : null} isPending={confirm.isPending} isStale={stale} key={`${selected.id}:${selected.purchaseVersion}`} onCancel={onClose} onDirtyChange={setDirty} onSubmit={save} purchase={purchase} /> : selected.status === 'CONFIRMED' ? <div className="rounded-xl border border-border bg-surface p-4 text-sm"><p className="font-bold">Este análisis ya está confirmado.</p><p className="mt-1 leading-6">Los datos revisados se guardaron el {analysisDate(selected.confirmedAt)}. No se volverán a añadir productos desde este análisis.</p></div> : <p className="rounded-xl border border-border bg-surface p-4 text-sm">Este análisis no pudo completarse. El documento original no ha cambiado. Puedes volver a analizarlo.</p> : null}
     {authorizedHistory && !history.data?.length && !selected && !analyze.isPending ? <p className="text-sm text-text-muted">Todavía no hay análisis guardados para este documento.</p> : null}
-    <div className="flex min-w-0 flex-wrap gap-2"><button className={button} disabled={busy || disabled || Boolean(prompt)} onClick={() => setPrompt({ kind: 'analyze' })} type="button"><Sparkles aria-hidden="true" className="size-4 shrink-0" />{selected || history.data?.length ? 'Volver a analizar' : 'Analizar con IA'}</button>{closeButton}</div>
+    <div className="flex min-w-0 flex-wrap gap-2">{features.receiptAnalysis ? <button className={button} disabled={busy || disabled || Boolean(prompt)} onClick={() => setPrompt({ kind: 'analyze' })} type="button"><Sparkles aria-hidden="true" className="size-4 shrink-0" />{selected || history.data?.length ? 'Volver a analizar' : 'Analizar con IA'}</button> : null}{closeButton}</div>
   </section>;
 }
 
@@ -146,11 +148,12 @@ export function PurchaseDocumentAnalysisPanel({ householdId, purchase, document,
   const triggerRef = useRef(null);
   const contentId = useId();
   const [initialAction, setInitialAction] = useState('history');
+  const features = useServerFeatures();
   if (!analysisDocumentSupported(document)) return null;
   function open(event, action) { triggerRef.current = event.currentTarget; setInitialAction(action); onOpen(); }
   function close() { onClose(); requestAnimationFrame(() => { if (triggerRef.current?.isConnected) triggerRef.current.focus(); }); }
   return <div className="mt-3 min-w-0">
-    <div className="flex min-w-0 flex-wrap gap-2"><button aria-controls={contentId} aria-expanded={Boolean(active)} aria-label={`Analizar con IA ${document.filename}`} className={button} disabled={disabled || active} onClick={(event) => open(event, 'analyze')} type="button"><Sparkles aria-hidden="true" className="size-4 shrink-0" />Analizar con IA</button><button aria-controls={contentId} aria-expanded={Boolean(active)} aria-label={`Ver análisis de ${document.filename}`} className={button} disabled={disabled || active} onClick={(event) => open(event, 'history')} type="button">Ver análisis guardados</button></div>
+    <div className="flex min-w-0 flex-wrap gap-2">{features.receiptAnalysis ? <button aria-controls={contentId} aria-expanded={Boolean(active)} aria-label={`Analizar con IA ${document.filename}`} className={button} disabled={disabled || active} onClick={(event) => open(event, 'analyze')} type="button"><Sparkles aria-hidden="true" className="size-4 shrink-0" />Analizar con IA</button> : null}<button aria-controls={contentId} aria-expanded={Boolean(active)} aria-label={`Ver análisis de ${document.filename}`} className={button} disabled={disabled || active} onClick={(event) => open(event, 'history')} type="button">Ver análisis guardados</button></div>
     {active ? <div id={contentId}><AnalysisWorkspace currency={currency} disabled={disabled} document={document} householdId={householdId} initialAction={initialAction} onClose={close} purchase={purchase} /></div> : null}
   </div>;
 }

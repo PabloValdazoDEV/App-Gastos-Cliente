@@ -20,6 +20,7 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { publicEnv } from '../config/env';
 import { AuthError } from '../features/auth/components/AuthFeedback';
 import { notificationService } from '../features/notifications/notificationService';
+import { useServerFeatures } from '../features/serverFeatures/useServerFeatures';
 import { MoreInfo } from '../components/ui/MoreInfo';
 
 const preferenceQueryKey = ['notificationPreferences'];
@@ -442,6 +443,7 @@ function PreferenceOption({ checked, description, disabled, icon: Icon, label, o
 }
 
 function NotificationPreferences({ query }) {
+  const features = useServerFeatures();
   const queryClient = useQueryClient();
   const [form, setForm] = useState({
     defaultOffsets: [30, 7, 1],
@@ -565,13 +567,13 @@ function NotificationPreferences({ query }) {
               label="En la aplicación"
               onChange={(checked) => updateField('inAppEnabled', checked)}
             />
-            <PreferenceOption
+            {features.email ? <PreferenceOption
               checked={form.emailEnabled}
               description="Recibe una copia en el correo de tu cuenta."
               icon={Mail}
               label="Correo electrónico"
               onChange={(checked) => updateField('emailEnabled', checked)}
-            />
+            /> : <p className="rounded-xl bg-surface-muted p-3.5 text-sm leading-6 text-text-muted">Los avisos por correo no están activados en este servidor.</p>}
             <WebPushControls preferences={query.data} />
           </div>
         </fieldset>

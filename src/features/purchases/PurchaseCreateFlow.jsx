@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId, useRef, useState } from 'react';
+import { useServerFeatures } from '../serverFeatures/useServerFeatures';
 
 import { AuthError } from '../auth/components/AuthFeedback';
 import { PurchaseConfirmation } from './PurchaseConfirmation';
@@ -14,6 +15,7 @@ const button = 'inline-flex min-h-11 items-center justify-center rounded-xl bord
 const primary = `${button} border-brand bg-brand text-on-brand hover:bg-brand-hover`;
 
 export function PurchaseCreateFlow({ householdId, currency, timezone, people, onCreated, onCancel }) {
+  const features = useServerFeatures();
   const queryClient = useQueryClient();
   const [stage, setStage] = useState('SOURCE');
   const [draft, setDraft] = useState(null);
@@ -78,7 +80,7 @@ export function PurchaseCreateFlow({ householdId, currency, timezone, people, on
     <p aria-label="Progreso de la compra" className="text-xs font-bold uppercase tracking-wide text-brand-strong">{stage === 'SOURCE' ? 'Paso 1 · Archivo o entrada manual' : stage === 'REVIEW' ? 'Paso 2 de 3 · Análisis y selección' : draft ? 'Paso 3 de 3 · Confirmación' : 'Paso 2 de 2 · Confirmación'}</p>
     <h3 className="text-lg font-extrabold outline-none" ref={heading} tabIndex={-1}>{stage === 'SOURCE' ? 'Empieza por el ticket' : stage === 'REVIEW' ? 'Revisa el archivo' : 'Revisa y guarda tu compra'}</h3>
     {stage === 'SOURCE' ? <>
-      <MoreInfo>Una compra, un producto. Sube una foto o PDF y utiliza la IA para rellenar los datos, o introdúcelos a mano.</MoreInfo>
+      <MoreInfo>Una compra, un producto. Sube una foto o PDF del ticket, o introduce los datos a mano.</MoreInfo>
       <div className="space-y-3 rounded-2xl border border-dashed border-border-strong bg-surface-muted p-5">
         <label className="block text-sm font-bold" htmlFor={`${id}-file`}>Subir ticket o factura</label>
         <input accept={PURCHASE_DOCUMENT_ACCEPT} aria-describedby={`${id}-help`} className="block min-h-12 w-full min-w-0 rounded-xl text-sm file:mr-3 file:min-h-11 file:rounded-xl file:border-0 file:bg-brand file:px-4 file:font-bold file:text-on-brand focus-visible:outline-2 focus-visible:outline-focus" disabled={operation.isPending} id={`${id}-file`} type="file" onChange={(event) => {
@@ -106,7 +108,10 @@ export function PurchaseCreateFlow({ householdId, currency, timezone, people, on
       <p>Se adjuntará al guardar. Después podrás añadir o eliminar archivos desde la compra. Si cierras ahora, podrás retomar este borrador durante 24 horas desde su subida.</p>
     </div> : null}
     {stage === 'REVIEW' ? <>
-      {!analysis ? <>
+      {!analysis && !features.receiptAnalysis ? <>
+        <p className="text-sm leading-6 text-text-muted">El análisis automático con IA no está activado en este servidor. Rellena los datos a mano; el archivo se guardará con la compra.</p>
+        <button className={primary} disabled={operation.isPending} onClick={() => startForm(false)} type="button">Rellenar los datos</button>
+      </> : !analysis ? <>
         <label className="flex min-h-11 items-start gap-3 rounded-xl border border-border p-3 text-sm leading-6">
           <input checked={consent} className="mt-1 size-4 shrink-0 accent-brand" disabled={operation.isPending} onChange={(event) => setConsent(event.target.checked)} type="checkbox" />
           <span>Autorizo enviar este archivo a OpenAI para extraer los datos con IA. Revisaré el resultado antes de guardarlo.</span>
