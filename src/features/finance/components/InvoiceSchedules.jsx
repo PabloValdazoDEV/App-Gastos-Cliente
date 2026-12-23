@@ -94,7 +94,7 @@ function ScheduleForm({ categories, householdId, initial, onClose, onDelete, peo
           <input className={inputClass} id="schedule-next" onChange={set('nextExpectedDate')} required type="date" value={values.nextExpectedDate} />
         </div>
         <div>
-          <label className="text-sm font-bold" htmlFor="schedule-end">Hasta (opcional)</label>
+          <label className="text-sm font-bold" htmlFor="schedule-end">Termina el (opcional)</label>
           <input className={inputClass} id="schedule-end" min={values.nextExpectedDate} onChange={set('endDate')} type="date" value={values.endDate} />
         </div>
         <fieldset className="sm:col-span-2">

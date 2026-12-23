@@ -150,13 +150,13 @@ describe('RecurringExpensesPage', () => {
     await user.click(screen.getByRole('button', { name: 'Añadir el primer gasto' }));
     // Only one date is visible; the rest lives under "Más opciones".
     expect(screen.getByLabelText('Próximo pago')).toBeVisible();
-    expect(screen.getByLabelText('Último pago (opcional)')).not.toBeVisible();
+    expect(screen.getByLabelText('Termina el (opcional)')).not.toBeVisible();
     expect(screen.getByLabelText('Fecha de inicio (opcional)')).not.toBeVisible();
     // A payment already overdue (before today) is accepted without touching the start date.
     await user.clear(screen.getByLabelText('Próximo pago'));
     await user.type(screen.getByLabelText('Próximo pago'), '2020-01-01');
     await user.click(screen.getByRole('button', { name: /Más opciones/ }));
-    for (const label of ['Último pago (opcional)', 'Fecha de inicio (opcional)']) {
+    for (const label of ['Termina el (opcional)', 'Fecha de inicio (opcional)']) {
       const date = screen.getByLabelText(label);
       expect(date).toBeVisible();
       expect(date).toHaveClass('min-w-0', 'max-w-full');

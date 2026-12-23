@@ -116,7 +116,7 @@ const recurringSchema = z
     if (values.endDate && values.nextDueDate && values.endDate < values.nextDueDate) {
       context.addIssue({
         code: 'custom',
-        message: 'El último pago no puede ser anterior al próximo pago.',
+        message: 'No puede terminar antes del próximo pago.',
         path: ['endDate'],
       });
     }
@@ -404,15 +404,15 @@ function RecurringForm({ categories, householdId, initialExpense = null, onClose
             type="button"
           >
             {showMoreOptions ? 'Ocultar opciones' : 'Más opciones'}
-            <span className="font-normal text-text-muted">(último pago, margen, notas)</span>
+            <span className="font-normal text-text-muted">(fecha de fin, margen, notas)</span>
           </button>
 
           <div className="space-y-5" hidden={!showMoreOptions} id="recurring-more-options">
           <div className="date-fields-grid grid min-w-0 gap-5">
             <FormField
               error={errors.endDate?.message}
-              help="Solo si tiene final, como un préstamo o una financiación. Si no, déjala vacía."
-              label="Último pago (opcional)"
+              help="Fecha del pago final, solo si tiene final (préstamo, financiación). Si no, déjala vacía."
+              label="Termina el (opcional)"
               type="date"
               {...register('endDate')}
             />
@@ -751,6 +751,9 @@ export function RecurringExpensesPage() {
                             <span className="rounded-full bg-red-50 px-2 py-0.5 text-xs font-bold text-red-800">Atrasado</span>
                           ) : null}
                         </p>
+                        {expense.endDate ? (
+                          <p className="mt-1 text-sm text-text-muted">Termina el {formatCivilDate(expense.endDate)}</p>
+                        ) : null}
                         {isLinkedExpense ? (
                           <p className="mt-2 text-xs font-bold uppercase tracking-wide text-brand-strong">
                             Gasto relacionado con el aviso
