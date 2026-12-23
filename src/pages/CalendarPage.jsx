@@ -11,6 +11,7 @@ import { financeService } from '../features/finance/financeService';
 import { invalidateBudgetQueries } from '../features/finance/invalidateBudgetQueries';
 import { calendarToday, shiftCalendarMonth } from '../features/finance/calendarPeriod';
 import { PaymentOccurrenceForm } from '../features/finance/PaymentOccurrenceForm';
+import { UndatedInvoices } from '../features/finance/components/UndatedInvoices';
 import { formatCents } from '../features/finance/money';
 import { useHousehold } from '../features/households/useHousehold';
 import { CalendarPurchasePaymentForm } from '../features/purchases/CalendarPurchasePaymentForm';
@@ -448,6 +449,7 @@ function HouseholdCalendar({ currentHousehold }) {
             </li>)}</ul>
           </section> : null}
         </section>)}
+      <UndatedInvoices currency={currentHousehold.currency} householdId={householdId} scope={scope} />
       {mode === 'CALENDAR' && selectedDate ? <CalendarViewDialog currency={currentHousehold.currency} date={selectedDate} events={selectedEvents} householdId={householdId} onClose={closeDay} onClosePayment={closePayment} onOpen={selectPayment} selection={selection} timezone={currentHousehold.timezone} /> : null}
     </div>
   );

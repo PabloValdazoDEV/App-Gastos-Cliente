@@ -41,6 +41,7 @@ export const financeService = {
   invoiceStatistics: (householdId) =>
     http.get(`${home(householdId)}/invoices/statistics`),
   invoiceSchedules: (householdId) => http.get(`${home(householdId)}/invoice-schedules`),
+  invoiceScheduleSuggestions: (householdId) => http.get(`${home(householdId)}/invoice-schedules/suggestions`),
   createInvoiceSchedule: ({ householdId, body }) =>
     http.post(`${home(householdId)}/invoice-schedules`, body),
   updateInvoiceSchedule: ({ householdId, scheduleId, body }) =>

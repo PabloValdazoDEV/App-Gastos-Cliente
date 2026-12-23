@@ -6,7 +6,7 @@ import toast from 'react-hot-toast';
 import { ConfirmationDialog, FormCard } from '../../../pages/expensePageShared';
 import { formatCivilDate, todayIso } from '../../../pages/expensePageUtils';
 import { financeService } from '../financeService';
-import { invoiceScheduleKey } from '../invoiceScheduleKey';
+import { invoiceScheduleKey, invoiceSuggestionsKey } from '../invoiceScheduleKey';
 import { formatCents, isoDate } from '../money';
 import { formatFrequency, frequencyOptions } from '../recurringFrequency';
 
@@ -37,6 +37,7 @@ function ScheduleForm({ categories, householdId, initial, onClose, onDelete, peo
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: invoiceScheduleKey(householdId) });
       await queryClient.invalidateQueries({ queryKey: ['calendar', householdId] });
+      await queryClient.invalidateQueries({ queryKey: invoiceSuggestionsKey(householdId) });
       toast.success(initial ? 'Factura periódica actualizada.' : 'Factura periódica creada. Aparecerá en el calendario.');
       onClose();
     },
@@ -141,6 +142,7 @@ export function InvoiceSchedules({ categories, currency, householdId, onRegister
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: invoiceScheduleKey(householdId) });
       await queryClient.invalidateQueries({ queryKey: ['calendar', householdId] });
+      await queryClient.invalidateQueries({ queryKey: invoiceSuggestionsKey(householdId) });
       setDeleting(null);
       setFormFor(null);
       toast.success('Factura periódica eliminada. Las facturas apuntadas se conservan.');
