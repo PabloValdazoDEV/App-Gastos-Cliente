@@ -50,7 +50,7 @@ function HouseholdSettings({ currentHousehold }) {
       <PageHeader title="Preferencias" />
       <section className="rounded-2xl border border-border bg-surface p-5 sm:p-7" aria-labelledby="security-margin">
         <h2 className="text-lg font-bold" id="security-margin">Margen de seguridad general</h2>
-        <MoreInfo className="mt-2">Se añade a las facturas, gastos variables y puntuales en los que actives el margen, porque su importe cambia. Los recurrentes no lo llevan: solo su margen propio o el de su categoría. Las previsiones ya guardadas conservan sus aportaciones.</MoreInfo>
+        <MoreInfo className="mt-2">Se añade a los suministros, gastos variables y puntuales en los que actives el margen, porque su importe cambia. Los recurrentes no lo llevan: solo su margen propio o el de su categoría. Las previsiones ya guardadas conservan sus aportaciones.</MoreInfo>
         {canManage ? (
           <form
             className="mt-5 flex max-w-sm flex-col gap-3"

@@ -31,7 +31,7 @@ describe('UndatedInvoices', () => {
     mocks.createInvoiceSchedule.mockResolvedValue({ id: 's1' });
     renderBlock();
 
-    expect(await screen.findByRole('heading', { name: 'Facturas sin fecha' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Suministros sin fecha' })).toBeInTheDocument();
     expect(screen.getByText(/Bimestral · próxima hacia el/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Añadir al calendario' }));
 

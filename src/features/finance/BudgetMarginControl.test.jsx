@@ -41,7 +41,7 @@ describe('BudgetMarginControl compartido', () => {
     const control = screen.getByRole('checkbox', { name: /Aplicar margen al presupuesto recomendado · Electricidad/ });
     expect(control).not.toBeChecked();
     expect(control).toHaveAccessibleDescription(expenseType === 'INVOICE'
-      ? 'El margen solo afecta a la cantidad recomendada del presupuesto. No modifica las facturas guardadas.'
+      ? 'El margen solo afecta a la cantidad recomendada del presupuesto. No modifica los suministros guardados.'
       : 'El margen solo afecta al presupuesto recomendado. No modifica el total registrado del mes ni las medias históricas.');
     await user.tab();
     expect(control).toHaveFocus();

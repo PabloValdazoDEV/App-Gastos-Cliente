@@ -19,7 +19,7 @@ import { MoreInfo } from '../components/ui/MoreInfo';
 
 const typeLabels = {
   RECURRING: 'Recurrente',
-  INVOICE: 'Factura',
+  INVOICE: 'Suministro',
   VARIABLE: 'Variable',
   ONE_TIME: 'Puntual',
   PURCHASE: 'Compra',
@@ -133,7 +133,7 @@ export function BudgetPage() {
                   options: [
                     { value: 'ALL', label: 'Todos' },
                     { value: 'RECURRING', label: 'Recurrentes' },
-                    { value: 'INVOICE', label: 'Facturas' },
+                    { value: 'INVOICE', label: 'Suministros' },
                     { value: 'VARIABLE', label: 'Variables' },
                     { value: 'ONE_TIME', label: 'Puntuales' },
                     { value: 'PURCHASE', label: 'Compras' },

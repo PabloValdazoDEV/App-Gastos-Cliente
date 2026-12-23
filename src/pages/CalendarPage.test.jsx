@@ -113,7 +113,7 @@ describe('Calendario interactivo', () => {
     expect(within(card).getByText('Factura prevista')).toBeVisible();
     expect(within(card).getByText('Importe estimado')).toBeVisible();
     expect(within(card).getByText(/≈ 86,83/)).toBeVisible();
-    expect(within(card).getByRole('link', { name: 'Apuntar factura' })).toHaveAttribute('href', '/facturas?periodica=sch-1');
+    expect(within(card).getByRole('link', { name: 'Apuntar factura' })).toHaveAttribute('href', '/suministros?periodica=sch-1');
     expect(within(card).queryByRole('button', { name: 'Marcar como pagado' })).not.toBeInTheDocument();
   });
 
@@ -241,7 +241,7 @@ describe('Calendario interactivo', () => {
     const invoice = cardFor('Luz');
     expect(invoice).toHaveTextContent('Se cobra el 2 sept 2026');
     expect(invoice).toHaveTextContent('Importe registrado');
-    expect(within(invoice).getByRole('link', { name: 'Ver facturas' })).toHaveAttribute('href', '/facturas');
+    expect(within(invoice).getByRole('link', { name: 'Ver suministros' })).toHaveAttribute('href', '/suministros');
     const variable = cardFor('Supermercado');
     expect(variable).toHaveTextContent('18,00');
     expect(within(variable).getByRole('link', { name: 'Ver gastos variables' })).toHaveAttribute('href', '/gastos/variables');

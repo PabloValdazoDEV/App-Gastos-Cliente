@@ -528,8 +528,9 @@ export function InvoicesPage() {
     <div className="space-y-8">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <PageHeader
+          description="Luz, agua, gas… lo que cambia según el consumo. Si pagas siempre lo mismo, va en Recurrentes."
           eyebrow="Gastos"
-          title="Facturas"
+          title="Suministros"
         />
         {household.currentHousehold ? (
           <button
@@ -628,7 +629,7 @@ export function InvoicesPage() {
           <Statistics currency={currency} statistics={statistics.data} />
         ) : null}
 
-        {invoices.isPending ? <LoadingState label="Cargando histórico de facturas" /> : null}
+        {invoices.isPending ? <LoadingState label="Cargando suministros" /> : null}
         {invoices.isError ? (
           <ErrorState
             description={invoices.error.message}

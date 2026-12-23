@@ -2,7 +2,7 @@ import { formatCents } from '../money';
 import { planningMonthLabel } from '../planningMonth';
 import { MoreInfo } from '../../../components/ui/MoreInfo';
 
-const labels = { RECURRING: 'Gasto periódico · previsión mensual', INVOICE: 'Previsión de facturas', VARIABLE: 'Previsión de gasto variable', ONE_TIME: 'Extraordinario del mes', PURCHASE: 'Compra o cuota del mes' };
+const labels = { RECURRING: 'Gasto periódico · previsión mensual', INVOICE: 'Previsión de suministros', VARIABLE: 'Previsión de gasto variable', ONE_TIME: 'Extraordinario del mes', PURCHASE: 'Compra o cuota del mes' };
 
 export function PlanningBudgetDetails({ lines = [], currency }) {
   if (!lines.length) return null;

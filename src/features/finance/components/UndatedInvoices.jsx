@@ -34,7 +34,7 @@ function SuggestionItem({ currency, householdId, item }) {
         queryClient.invalidateQueries({ queryKey: invoiceScheduleKey(householdId) }),
         invalidateBudgetQueries(queryClient, householdId),
       ]);
-      toast.success(`${item.name} ya está en el calendario. Puedes cambiarla en Facturas.`);
+      toast.success(`${item.name} ya está en el calendario. Puedes cambiarlo en Suministros.`);
     },
   });
 
@@ -78,7 +78,7 @@ export function UndatedInvoices({ currency, householdId, scope = 'ALL' }) {
   return (
     <section aria-labelledby="undated-invoices-heading" className="min-w-0 rounded-2xl border border-amber-300 bg-amber-50 p-4">
       <h2 className="flex items-center gap-2 text-lg font-bold" id="undated-invoices-heading">
-        <ReceiptText aria-hidden="true" className="size-5 text-amber-800" />Facturas sin fecha
+        <ReceiptText aria-hidden="true" className="size-5 text-amber-800" />Suministros sin fecha
       </h2>
       <p className="mt-1 text-sm text-text-muted">Ya cuentan en Inicio, pero aquí no salen. Hemos deducido cuándo llegan por tus facturas anteriores.</p>
       <ul className="mt-3 space-y-3">

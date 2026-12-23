@@ -12,7 +12,7 @@ describe('ExpensesPage: ¿qué quieres apuntar?', () => {
     const expected = [
       ['Variable', /Súper/, '/gastos/variables'],
       ['Recurrente', /Alquiler/, '/gastos/recurrentes'],
-      ['Factura', /Luz/, '/facturas'],
+      ['Suministro', /Luz/, '/suministros'],
       ['Puntual', /Dentista/, '/gastos/puntuales'],
     ];
     const items = within(screen.getByRole('list', { name: 'Tipos de gasto' })).getAllByRole('listitem');

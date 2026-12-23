@@ -17,7 +17,7 @@ export const primaryNavigation = Object.freeze([
     label: 'Gastos',
     to: '/gastos',
     icon: ReceiptText,
-    relatedPaths: ['/facturas'],
+    relatedPaths: ['/suministros', '/facturas'],
   },
   { label: 'Calendario', to: '/calendario', icon: CalendarDays },
   {

@@ -15,7 +15,7 @@ const expenseTypes = [
     to: '/gastos/variables',
   },
   {
-    examples: 'Alquiler, hipoteca, Netflix, gimnasio, seguros',
+    examples: 'Alquiler, comunidad, garaje, móvil, seguros',
     hint: 'Se repite con un importe conocido: mensual, anual…',
     icon: CalendarRange,
     title: 'Recurrente',
@@ -23,12 +23,12 @@ const expenseTypes = [
     to: '/gastos/recurrentes',
   },
   {
-    examples: 'Luz, agua, gas, internet',
-    hint: 'Recibos cuyo importe cambia: apunta la factura real.',
+    examples: 'Luz, agua, gas, butano',
+    hint: 'Cambia según el consumo: apunta cada factura.',
     icon: ReceiptText,
-    title: 'Factura',
-    listLabel: 'Ver facturas',
-    to: '/facturas',
+    title: 'Suministro',
+    listLabel: 'Ver suministros',
+    to: '/suministros',
   },
   {
     examples: 'Dentista, avería del coche, un regalo',

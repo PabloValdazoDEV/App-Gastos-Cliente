@@ -94,6 +94,8 @@ export const router = createBrowserRouter([
               { path: 'gastos/recurrentes/:expenseId', element: <RecurringExpensesPage /> },
               { path: 'gastos/variables', element: <VariableExpensesPage /> },
               { path: 'gastos/puntuales', element: <OneTimeExpensesPage /> },
+              { path: 'suministros', element: <InvoicesPage /> },
+              // Old address, kept for saved links and emails.
               { path: 'facturas', element: <InvoicesPage /> },
               { path: 'calendario', element: <CalendarPage /> },
               { path: 'planificacion', element: <PlanningPage /> },

@@ -30,12 +30,12 @@ const statusConfig = {
 };
 
 const sourceDetails = {
-  INVOICE: { label: 'Factura', to: '/facturas', link: 'Ver facturas' },
+  INVOICE: { label: 'Factura de suministro', to: '/suministros', link: 'Ver suministros' },
   VARIABLE_EXPENSE: { label: 'Gasto variable', to: '/gastos/variables', link: 'Ver gastos variables' },
   VARIABLE_SUMMARY: { label: 'Total mensual variable', to: '/gastos/variables', link: 'Ver gastos variables' },
   ONE_TIME_EXPENSE: { label: 'Gasto puntual', to: '/gastos/puntuales', link: 'Ver gastos puntuales' },
   // Expected bill of a repeating invoice: the link opens its real-bill form.
-  INVOICE_FORECAST: { label: 'Factura prevista', to: (event) => `/facturas?periodica=${encodeURIComponent(event.scheduleId)}`, link: 'Apuntar factura' },
+  INVOICE_FORECAST: { label: 'Factura prevista', to: (event) => `/suministros?periodica=${encodeURIComponent(event.scheduleId)}`, link: 'Apuntar factura' },
 };
 
 function formatDate(date, monthly = false) {
@@ -405,7 +405,7 @@ function HouseholdCalendar({ currentHousehold }) {
 
   return (
     <div className="min-w-0 space-y-4 focus:outline-none" ref={calendarRef} tabIndex={-1}>
-      <PageHeader title="Calendario" description="Todos los gastos del periodo: recurrentes, facturas, variables, puntuales y pagos de compras. Incluye los gastos comunes y tus gastos personales." />
+      <PageHeader title="Calendario" description="Todos los gastos del periodo: recurrentes, suministros, variables, puntuales y pagos de compras. Incluye los gastos comunes y tus gastos personales." />
       {/* One compact block: month, scope and view, so the days are visible without scrolling. */}
       <section aria-label="Mes del calendario" className="min-w-0 space-y-3 rounded-2xl border border-border bg-surface p-3 sm:p-4">
         <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">

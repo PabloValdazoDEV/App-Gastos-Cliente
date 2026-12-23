@@ -28,7 +28,7 @@ export function BudgetMarginControl({ householdId, expenseType, group, preferenc
       disabled={save.isPending || isLoading || unavailable}
       groupName={groupName}
       help={expenseType === 'INVOICE'
-        ? 'El margen solo afecta a la cantidad recomendada del presupuesto. No modifica las facturas guardadas.'
+        ? 'El margen solo afecta a la cantidad recomendada del presupuesto. No modifica los suministros guardados.'
         : 'El margen solo afecta al presupuesto recomendado. No modifica el total registrado del mes ni las medias históricas.'}
       label="Aplicar margen al presupuesto recomendado"
       onChange={(event) => save.mutate({

@@ -4,7 +4,7 @@ import { formatCents } from '../money';
 import { MoreInfo } from '../../../components/ui/MoreInfo';
 
 const types = [
-  ['RECURRING', 'Gastos recurrentes'], ['INVOICE', 'Facturas'],
+  ['RECURRING', 'Gastos recurrentes'], ['INVOICE', 'Suministros'],
   ['VARIABLE', 'Gastos variables'], ['ONE_TIME', 'Gastos puntuales'], ['PURCHASE', 'Pagos de compras'],
 ];
 const statusLabel = { PAID: 'Pago confirmado', UNCONFIRMED: 'Pago pendiente de confirmar', ESTIMATED: 'Previsión, no es un recibo' };
@@ -103,7 +103,7 @@ export function MonthlyAccountOverview({ overview, currency, scope, title, forec
             Usamos los saldos que anotas, no una conexión con tu banco.
           </p>
           {overview.unconfirmedCents > 0 ? <p>«Por pagar» son gastos ya registrados: si pagaste alguno, márcalo como pagado.</p> : null}
-          {overview.estimatedCents > 0 ? <p>«Estimado» es la media de gastos variables o facturas que aún no has apuntado; no es un recibo concreto.</p> : null}
+          {overview.estimatedCents > 0 ? <p>«Estimado» es la media de gastos variables o suministros que aún no has apuntado; no es un recibo concreto.</p> : null}
           {hasBalance && forecastReady ? <p>{personal ? 'No descuenta tu aportación a la cuenta conjunta ni reservas para otros meses.' : 'Lo que queda no es dinero libre: puede estar reservado para pagos de otros meses, como seguros anuales.'}</p> : null}
         </div>
         <ExpenseBreakdown lines={overview.lines} currency={currency} />
